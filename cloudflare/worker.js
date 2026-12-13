@@ -4,7 +4,7 @@
    DELETE /announcements/<id>   admin. Removes one.
    POST /events                 public inbox for uploads from the app (kept small; see the note in the handler).
    GET  /admin                  a small page for you to post announcements from any browser (phone too).
-   Needs: a KV namespace bound as AFG, and a secret named ADMIN_TOKEN. See README.md. */
+   Needs: an R2 bucket bound as FILES (for the file downloads), a KV namespace bound as AFG, and a secret named ADMIN_TOKEN. See README.md. */
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -37,6 +37,68 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
     if (path === "/") return json({ ok: true, service: "afg-api" });
+
+    /* ---- SWITCHES + SCRIPT (stored in KV under "remote") ----
+       GET  /remote?u=<user id>   public. { off:[names switched off for this user], js, sig, v }
+       POST /remote               admin. Body: { off:[...all], users:{ "<id>":[...off for that user] }, js:"...", sig:"..." }
+       GET  /remote/all           admin. Shows everything stored. */
+    if (path === "/remote" && req.method === "GET") {
+      const r = JSON.parse((await env.AFG.get("remote")) || "{}");
+      const u = url.searchParams.get("u") || "";
+      const off = [...new Set([...(r.off || []), ...((r.users && r.users[u]) || [])])];
+      return json({ off, js: r.js || "", sig: r.sig || "", v: r.v || 0 }, 200, { "cache-control": "no-store" });
+    }
+    if (path === "/remote/all" && req.method === "GET") {
+      if (!isAdmin(req, env)) return json({ error: "unauthorized" }, 401);
+      return json(JSON.parse((await env.AFG.get("remote")) || "{}"));
+    }
+    if (path === "/remote" && req.method === "POST") {
+      if (!isAdmin(req, env)) return json({ error: "unauthorized" }, 401);
+      let b; try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+      const old = JSON.parse((await env.AFG.get("remote")) || "{}");
+      const next = {
+        off: Array.isArray(b.off) ? b.off.map(String).slice(0, 100) : (old.off || []),
+        users: b.users && typeof b.users === "object" ? b.users : (old.users || {}),
+        js: typeof b.js === "string" ? b.js.slice(0, 200000) : (old.js || ""),
+        sig: typeof b.sig === "string" ? b.sig.slice(0, 400) : (old.sig || ""),
+        v: Date.now(),
+      };
+      await env.AFG.put("remote", JSON.stringify(next));
+      return json({ ok: true, v: next.v });
+    }
+
+    /* ---- FILES (R2 bucket bound as FILES) ----
+       GET /catalog      list of files that exist: { items:[{k:"study/phy/Physics formulae sheet.pdf", s:bytes}] }
+       GET /f/<key>      the file itself (supports Range, so audio / video can seek)
+       Upload files in the Cloudflare dashboard: R2 > your bucket > Upload. Folder names are free; the app matches by file name. */
+    if (path === "/catalog" && req.method === "GET") {
+      if (!env.FILES) return json({ items: [] });
+      const items = []; let cursor;
+      do {
+        const r = await env.FILES.list({ cursor, limit: 1000 });
+        r.objects.forEach(o => items.push({ k: o.key, s: o.size }));
+        cursor = r.truncated ? r.cursor : undefined;
+      } while (cursor);
+      return json({ items }, 200, { "cache-control": "public, max-age=30" });
+    }
+    if (path.startsWith("/f/") && req.method === "GET") {
+      if (!env.FILES) return json({ error: "no_bucket" }, 404);
+      const key = decodeURIComponent(path.slice(3));
+      const range = req.headers.get("range");
+      const o = await env.FILES.get(key, range ? { range: req.headers } : undefined);
+      if (!o) return json({ error: "not_found" }, 404);
+      const h = new Headers(CORS);
+      o.writeHttpMetadata(h); h.set("etag", o.httpEtag); h.set("accept-ranges", "bytes");
+      h.set("cache-control", "private, no-store");
+      h.set("access-control-expose-headers", "content-length,content-range");
+      if (range && o.range) {
+        const st = o.range.offset ?? 0, en = o.range.length != null ? st + o.range.length - 1 : o.size - 1;
+        h.set("content-range", `bytes ${st}-${en}/${o.size}`); h.set("content-length", String(en - st + 1));
+        return new Response(o.body, { status: 206, headers: h });
+      }
+      h.set("content-length", String(o.size));
+      return new Response(o.body, { headers: h });
+    }
 
     if (path === "/admin" && req.method === "GET")
       return new Response(ADMIN_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });

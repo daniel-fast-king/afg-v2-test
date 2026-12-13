@@ -34,7 +34,7 @@ const H={
  wnext:()=>{const p=cur().params;if((p.i||0)>=4)H.wskip();else wGo((p.i||0)+1)},wbar:v=>wGo(+v),dockt:()=>{S.ui.dock=!S.ui.dock;chromeRender()},wskip:()=>{S.onboarded=true;save();NAVDIR="up";S.stack=[{name:S.authed?"home":"login",params:{}}];render(true)},
  pwtoggle:()=>{const p=cur().params;p.phone=$("#ph").value;p.pw=$("#pw").value;p.show=!p.show;render()},
  /* login: still the demo check (any 9-digit phone + 6-character password). Real login arrives with the backend; 999999999 shows the "another device" popup */
- login:async()=>{const p=cur().params;p.phone=$("#ph").value;p.pw=$("#pw").value;p.rem=$("#rem").checked;if(!navigator.onLine){netNeed("log in");return}p.busy=true;p.err="";render();await new Promise(r=>setTimeout(r,350));p.busy=false;const n=p.phone.replace(/^0+/,"").replace(/\D/g,"");if(n==="999999999"){render();S.ui.modal={type:"tg",v:"device"};renderLayer();return}if(!/^\d{9}$/.test(n)||p.pw.length<6){p.err="Phone or password is wrong";render();return}S.authed=true;save();NAVDIR="up";S.stack=[{name:"home"}];render(true);toast(`Welcome back, ${PROFILE.nickname}`,"ok")},
+ login:async()=>{const p=cur().params;p.phone=$("#ph").value;p.pw=$("#pw").value;p.rem=$("#rem").checked;if(!navigator.onLine){netNeed("log in");return}p.busy=true;p.err="";render();await new Promise(r=>setTimeout(r,350));p.busy=false;const n=p.phone.replace(/^0+/,"").replace(/\D/g,"");if(n==="999999999"){render();S.ui.modal={type:"tg",v:"device"};renderLayer();return}if(!/^\d{9}$/.test(n)||p.pw.length<6){p.err="Phone or password is wrong";render();return}S.authed=true;try{localStorage.setItem("afg_uid",n)}catch(e){}save();NAVDIR="up";S.stack=[{name:"home"}];render(true);toast(`Welcome back, ${PROFILE.nickname}`,"ok")},
  tg:v=>{S.ui.modal={type:"tg",v};renderLayer()},closemodal:()=>{S.ui.modal=null;renderLayer()},
  tip:()=>{tipI=(tipI+1)%TIPS.length;const el=$("#tipt");if(el)el.textContent=TIPS[tipI]},
  cal:()=>{S.ui.modal={type:"cal"};renderLayer()},
@@ -113,6 +113,6 @@ const H={
  vipgo:()=>viptSubmit(),
  vipoff:()=>viptOff()
 };
-document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a;if(a==="aibg"&&e.target!==el)return;const fn=H[a];if(!fn)return;if(el.tagName!=="A")e.preventDefault();fn(el.dataset.v,el,e)});
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a;if(a==="aibg"&&e.target!==el)return;const fn=H[a];if(!fn)return;if(typeof afgBlocked==="function"&&afgBlocked(a)){e.preventDefault();return}if(el.tagName!=="A")e.preventDefault();fn(el.dataset.v,el,e)});
 /* back button / esc */
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(S.ui.ai)H.aiclose();else if(S.ui.modal)H.closemodal();else if(S.ui.drawer)H.closedrawer()}});

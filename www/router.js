@@ -18,6 +18,7 @@ const same=(a,b)=>a.name===b.name&&JSON.stringify(a.params||{})===JSON.stringify
 
 let LASTGO={k:"",t:0};
 function go(name,params){
+  if(typeof afgBlocked==="function"&&afgBlocked(name))return;
   const gk=name+JSON.stringify(params||{}),gn=Date.now();
   if(LASTGO.k===gk&&gn-LASTGO.t<350&&cur().name===name)return; /* ignore double taps */
   LASTGO={k:gk,t:gn};

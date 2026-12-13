@@ -18,6 +18,8 @@ const AFG_API="";
                   Empty = announcements stay the built-in list and nothing syncs in the background.
    Leave AFG_API alone until the full backend (subscription, AI, media) exists: setting it switches those screens to server mode. */
 const AFG_SYNC_API="";
+/* AFG_PUBKEY: the PUBLIC key made by tools/keys.js (safe to put here). Only scripts signed with your private key will ever run. Empty = remote scripts never run. */
+const AFG_PUBKEY="";
 const TG_BUY_READY=false;
 const FREE_AI=15;
 
