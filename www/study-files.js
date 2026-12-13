@@ -35,6 +35,22 @@ const STUDY_FILES={
   {k:"pptx",n:"psychology best notes (2)",t:"Psychology best notes"}
  ]
 };
+/* AUTO-LIST: any PDF / Word / PowerPoint you drop into a subject folder (study-materials/phy, math, ...) shows up by itself,
+   even without a line above. The list of real files comes from files-manifest.js (made by scripts/make-manifest.js in the build). */
+(function(){
+ const M=window.AFG_FILES;if(!Array.isArray(M)||!M.length)return;
+ const nk=x=>String(x).toLowerCase().replace(/\.(pdf|docx|pptx)$/i,"").replace(/[^a-z0-9]+/g,"");
+ const KIND={pdf:"pdf",docx:"docx",pptx:"pptx"};
+ Object.keys(STUDY_DIRS).forEach(name=>{
+  const dir=STUDY_BASE+STUDY_DIRS[name]+"/",list=STUDY_FILES[name]=STUDY_FILES[name]||[],have=new Set();
+  list.forEach(f=>[].concat(f.n).forEach(n=>have.add(nk(String(n).split("/").pop()))));
+  const g0=(list.find(x=>x.g)||{}).g;
+  M.filter(f=>f.indexOf(dir)===0).forEach(f=>{
+   const rel=f.slice(dir.length),base=rel.split("/").pop(),ext=base.split(".").pop().toLowerCase(),key=nk(base);
+   if(!KIND[ext]||have.has(key))return;have.add(key);
+   const e={k:KIND[ext],n:rel.replace(/\.[^.]+$/,""),t:base.replace(/\.[^.]+$/,"").replace(/[_]+/g," ").replace(/\s+/g," ").trim(),auto:true};
+   if(g0)e.g=g0;list.push(e)})});
+})();
 /* helpers used by library.js */
 const sfList=(name,kind)=>(STUDY_FILES[name]||[]).filter(f=>kind!=="slides"||f.k==="pptx");
 const sfGroups=(name,kind)=>{const g=[];sfList(name,kind).forEach(f=>{const x=f.g||"";if(g.indexOf(x)<0)g.push(x)});return g};

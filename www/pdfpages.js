@@ -2,6 +2,10 @@
 /* ---------- pdfpages.js · the PDF reader: real page shapes, lazy drawing, pinch / double-tap zoom, fit width / fit screen,
    remembers where you stopped. Page count, sizes and pictures come from the engine (see bridge.js).
    The shell (top bar, bottom pill, sheet, search) is shared and lives in pdfplayer.js. ---------- */
+const rdWhy=(what)=>{const w=window.AFGReaderEngine&&window.AFGReaderEngine.why;
+ if(w&&w.type==="missing")return`This ${what} isn’t inside the app yet.<br><small>Put <b>${esc(w.names[0]||"the file")}</b> in <b>www/${esc(w.dir||"study-materials/")}</b> and build again.</small>`;
+ if(w&&w.type==="broken")return`This ${what} couldn’t be read.<br><small>${esc(w.file||"")}: ${esc(w.err||"unknown problem")}</small>`;
+ return`This ${what} couldn’t be opened.<br><small>Close it and try again.</small>`};
 V.viewer=p=>p.mode==="picture"?V.picture(p):p.kind==="slides"?V.pptx(p):p.view==="reflow"?V.reflow(p):V.pages(p);
 V.pages=p=>{
  RD.mk("pages",p,{unit:"Page",cur:p.page||Math.max(1,Math.round(RD.P.pos[p.id+"#"]||1)),caps:{thumbs:true,fit:true,toc:false,mode:"reflow"}});
@@ -14,7 +18,7 @@ async function pvMount(p){
  RD.apply();RD.bind(r);
  let doc;try{doc=await ENG().open(s.id,p)}catch(e){doc=null}
  if(RD.st!==s||!RD.q("rdin"))return;
- if(!doc||!doc.count){inn.innerHTML=`<div class="rd-em big">This file couldn’t be opened.<br>Download it again from the library.</div>`;RD.q("rdsub").textContent="";return}
+ if(!doc||!doc.count){inn.innerHTML=`<div class="rd-em big">${rdWhy("file")}</div>`;RD.q("rdsub").textContent="";return}
  s.doc=doc;s.n=doc.count;s.sizes=doc.sizes;s.cur=Math.max(1,Math.min(s.n,s.cur));
  if(doc.outline&&doc.outline.length){s.caps.toc=true;s.contentsHTML=()=>doc.outline.map((o,k)=>`<button class="rd-li" data-r="ol:${o.index}"><b>${k+1}</b><div><small>PAGE ${o.index+1}</small><span>${esc(o.title)}</span></div></button>`).join("")}
  inn.innerHTML=s.sizes.map((z,i)=>`<section class="rd-pg" data-i="${i}" aria-label="Page ${i+1}" style="aspect-ratio:${z[0]}/${z[1]};--ar:${(z[1]/z[0]*100).toFixed(3)}%"><div class="rd-bd"></div><span class="rd-no">${i+1}</span></section>`).join("");

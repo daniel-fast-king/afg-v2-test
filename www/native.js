@@ -54,8 +54,10 @@ function afgOpenTo(to){if(to!=="announcements"||!S.authed)return;afgAnnPull().th
 /* ask once for the notification permission (Android 13+ shows the system question) */
 window.afgAskNotifications=()=>AFGN?AFGN.requestNotifications().catch(()=>({enabled:false})):Promise.resolve({enabled:false});
 
+const afgIsDark=()=>document.documentElement.dataset.theme==="dark";
 function afgNativeBoot(){
   const b=afgSyncBase();
+  if(AFGN)AFGN.setTheme({dark:afgIsDark()}).catch(()=>{}); /* status bar + navigation bar always match the screen */
   if(AFGN){
     if(b)AFGN.configure({api:b}).catch(()=>{});
     AFGN.consumeOpen().then(r=>afgOpenTo(r&&r.to)).catch(()=>{});
@@ -64,6 +66,6 @@ function afgNativeBoot(){
   if(b)setTimeout(afgAnnPull,1200);
 }
 document.addEventListener("DOMContentLoaded",()=>setTimeout(afgNativeBoot,300)); /* after boot.js has loaded the saved state */
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)afgAnnPull()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){afgAnnPull();if(AFGN)AFGN.setTheme({dark:afgIsDark()}).catch(()=>{})}});
 addEventListener("online",()=>afgAnnPull());
 addEventListener("afgopen",e=>{if(AFGN)AFGN.consumeOpen().then(r=>afgOpenTo((r&&r.to)||e.to||(e.detail&&e.detail.to))).catch(()=>{})});

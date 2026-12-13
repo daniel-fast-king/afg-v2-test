@@ -13,7 +13,7 @@ async function rpMount(p){
  RD.apply();RD.bind(r);
  let doc;try{doc=await ENG().open(s.id,p)}catch(e){doc=null}
  if(RD.st!==s||!RD.q("rdin"))return;
- if(!doc||!doc.count){inn.innerHTML=`<div class="rd-em big">This presentation couldn’t be opened.<br>Download it again from the library.</div>`;RD.q("rdsub").textContent="";return}
+ if(!doc||!doc.count){inn.innerHTML=`<div class="rd-em big">${rdWhy("presentation")}</div>`;RD.q("rdsub").textContent="";return}
  s.doc=doc;s.n=doc.count;s.sizes=doc.sizes;s.cur=Math.max(1,Math.min(s.n,s.cur));
  inn.innerHTML=s.sizes.map((z,i)=>`<section class="rd-pg" data-i="${i}" aria-label="Slide ${i+1}" style="aspect-ratio:${z[0]}/${z[1]};--ar:${(z[1]/z[0]*100).toFixed(3)}%"><div class="rd-bd"></div><span class="rd-no">${i+1}</span></section>`).join("");
  const slides=[...inn.children];

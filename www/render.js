@@ -17,6 +17,7 @@ function render(nav){
   NAVDIR="none";
   if(!nav&&pg)pg.scrollTop=prevScroll;
   chromeRender();renderLayer();bindScreen();syncBack();
+  if(typeof navSoon==="function")navSoon();
 }
 
 /* overlay layer: modal + Ask AI */

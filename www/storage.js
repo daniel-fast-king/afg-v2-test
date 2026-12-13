@@ -14,3 +14,22 @@ function save(){if(!_saveT)_saveT=setTimeout(saveNow,300)}
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)for(let i=0;i<persist.length;i++){const k=persist[i];if(o[k]!==undefined)S[k]=o[k]}}catch(e){}}
 addEventListener("pagehide",()=>{if(_saveT)saveNow()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&_saveT)saveNow()});
+
+/* ---------- where you were: the open screens are remembered, so after the phone clears the app from memory
+   (or you swipe away to another app for a while) AFG opens exactly where you left it, like any normal app.
+   Not restored: the welcome / login screens and a running test. Older than 12 hours = start from Home. ---------- */
+const NAV_KEY="afg_nav_v1",NAV_SKIP=["welcome","login","test","splash"],NAV_MAX=12*3600*1000;
+function navSnap(){try{
+  if(!S.authed||!S.stack||!S.stack.length)return;
+  const st=S.stack.filter(x=>x&&x.name&&!NAV_SKIP.includes(x.name)).map(x=>{const p={};Object.keys(x.params||{}).forEach(k=>{const v=x.params[k];if(k.charAt(0)!=="_"&&(v===null||["string","number","boolean"].includes(typeof v)||(typeof v==="object"&&JSON.stringify(v).length<1500)))p[k]=v});return{name:x.name,params:p,_sy:x._sy||0}});
+  if(!st.length)return;
+  localStorage.setItem(NAV_KEY,JSON.stringify({t:Date.now(),stack:st.slice(-12)}))}catch(e){}}
+function navRestore(){try{
+  const o=JSON.parse(localStorage.getItem(NAV_KEY)||"null");
+  if(!o||!Array.isArray(o.stack)||!o.stack.length||Date.now()-o.t>NAV_MAX)return null;
+  const st=o.stack.filter(x=>x&&typeof x.name==="string"&&typeof V!=="undefined"&&V[x.name]&&!NAV_SKIP.includes(x.name));
+  return st.length?st:null}catch(e){return null}}
+let _navT=0;
+function navSoon(){clearTimeout(_navT);_navT=setTimeout(navSnap,600)}
+addEventListener("pagehide",navSnap);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)navSnap()});

@@ -10,6 +10,7 @@
   const start=["home","exams","board"].includes(PREFS.start)?PREFS.start:"home"; /* Settings > Open AFG on */
   const first=!S.onboarded?"welcome":S.authed?start:"login";
   S.stack=[{name:first,params:{}}];
+  if(first!=="welcome"&&first!=="login"){const back=navRestore();if(back)S.stack=back} /* reopen where you left off */
   imgWarm(first==="welcome"?"w1":first==="login"?"login":first==="home"?"home":null);
   render(true);subLoad();
   const idle=window.requestIdleCallback||(f=>setTimeout(f,1500));

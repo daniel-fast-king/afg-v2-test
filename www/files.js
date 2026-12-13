@@ -16,7 +16,28 @@ const kindOf=n=>/\.pdf$/i.test(n)?"pdf":/\.docx$/i.test(n)?"doc":/\.pptx$/i.test
 const magic=(b,k)=>{const a=new Uint8Array(b.slice(0,4));return k==="pdf"?(a[0]===37&&a[1]===80&&a[2]===68&&a[3]===70):(a[0]===80&&a[1]===75)};
 async function grab(url){try{const r=await fetch(url);if(!r.ok)return null;return await r.arrayBuffer()}catch(e){return null}}
 const enc=s=>s.split("/").map(encodeURIComponent).join("/");
+/* the list of real files made at build time (files-manifest.js). Names are compared without capitals, spaces, _ and - */
+const nk=s=>String(s).toLowerCase().replace(/\.(pdf|docx|pptx)$/i,"").replace(/[^a-z0-9]+/g,"");
+const KIND_OF_EXT={pdf:"pdf",docx:"doc",pptx:"ppt"};
+function viaManifest(names,kinds){
+ const M=window.AFG_FILES;if(!Array.isArray(M)||!M.length)return[];
+ const want=new Set();kinds.forEach(k=>EXT[k].forEach(e=>want.add(e.toLowerCase())));
+ const hit=new Map();
+ (names||[]).filter(Boolean).forEach(n=>{
+  const base=String(n).split("/").pop(),key=nk(base);if(!key)return;
+  const dir=String(n).indexOf("/")>=0?String(n).slice(0,String(n).lastIndexOf("/")+1).toLowerCase():"";
+  M.forEach(f=>{
+   const ext=f.split(".").pop().toLowerCase();if(!want.has(ext))return;
+   const fk=nk(f.split("/").pop());let sc=0;
+   if(fk===key)sc=3;else if(key.length>=6&&fk.length>=6&&(fk.indexOf(key)===0||key.indexOf(fk)===0))sc=2;else if(key.length>=8&&fk.indexOf(key)>=0)sc=1;
+   if(!sc)return;if(dir&&f.toLowerCase().indexOf(dir)===0)sc+=.5;
+   if(!hit.has(f)||hit.get(f)<sc)hit.set(f,sc)})});
+ return[...hit.entries()].sort((a,b)=>b[1]-a[1]).map(x=>[enc(x[0]),KIND_OF_EXT[x[0].split(".").pop().toLowerCase()],x[0].split("/").pop()])}
 async function find(names,kinds){
+ const m=viaManifest(names,kinds);
+ for(const v of m){const b=await grab(v[0]);if(b&&magic(b,v[1]))return{buf:b,kind:v[1],name:v[2]}}
+ return findProbe(names,kinds)}
+async function findProbe(names,kinds){
  const c=[];(names||[]).filter(Boolean).forEach(n=>{const k=kindOf(n),ds=n.indexOf("/")>=0?[""]:DIRS,vs=[];
   if(k)vs.push([n,k]);else kinds.forEach(kk=>EXT[kk].forEach(e=>vs.push([n+"."+e,kk])));
   vs.forEach(v=>ds.forEach(d=>c.push([d+enc(v[0]),v[1],v[0]])))});
@@ -136,12 +157,14 @@ async function openPpt(id,buf,name){
  return{type:"pptx",count:slides.length,sizes:slides.map(()=>[num(cx/U),num(cy/U)]),info:{Type:"PowerPoint presentation",Slides:String(slides.length),File:name,Stored:"In the app folder"},outline:[]}}
 /* ---------- the engine the readers talk to (see bridge.js) ---------- */
 window.AFGReaderEngine={
+ why:null,
  async open(id,p){
-  delete D[id];
+  delete D[id];this.why=null;
   const kinds=p.kinds||(p.kind==="slides"?["ppt"]:["pdf","doc"]),names=p.file?[].concat(p.file):[id,p.title,(p.title||"").split(" · ")[0]];
   let hit=null;try{hit=await find(names,kinds)}catch(e){}
-  if(hit){try{return hit.kind==="pdf"?await openPdf(id,hit.buf,hit.name):hit.kind==="doc"?await openDoc(id,hit.buf,hit.name):await openPpt(id,hit.buf,hit.name)}catch(e){try{console.error(e)}catch(_){}delete D[id];if(p.file)return null}}
-  if(p.file)return null;
+  const E=this;
+  if(hit){try{return hit.kind==="pdf"?await openPdf(id,hit.buf,hit.name):hit.kind==="doc"?await openDoc(id,hit.buf,hit.name):await openPpt(id,hit.buf,hit.name)}catch(e){try{console.error(e)}catch(_){}delete D[id];E.why={type:"broken",file:hit.name,err:String(e&&e.message||e).slice(0,160)};if(p.file)return null}}
+  if(p.file){if(!E.why)E.why={type:"missing",names:[].concat(p.file).map(x=>String(x).split("/").pop()),dir:String([].concat(p.file)[0]||"").replace(/[^/]*$/,"")};return null}
   return AFG_MOCK.open(id,p)},
  render(id,i,w){const d=D[id];return d?d.render(i,w):AFG_MOCK.render(id,i,w)},
  search(id,q){const d=D[id];return d?d.search(q):AFG_MOCK.search(id,q)},
