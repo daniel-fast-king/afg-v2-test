@@ -1,0 +1,4 @@
+"use strict";
+/* ---------- inbox.js · Announcements screen ---------- */
+const ANN_IC={Update:"spark",Exam:"notebook",Community:"trophy"};
+V.announcements=()=>{const unread=ANN.filter(a=>!S.readAnn[a.id]).length;return `<div class="scr">${topBar("ANNOUNCEMENTS")}<div class="px st"><div class="anh"><span class="anh-i">${I("bell",22,2.2)}</span><div><h1 class="disp">Announcements</h1><p>${unread?`<b>${unread} new</b> · fresh from the AFG team`:"You're all caught up"}</p></div></div>${ANN.map((a,i)=>{const nw=!S.readAnn[a.id];return `<button class="anc${nw?" new":""}${i===0&&nw?" feat":""}" data-k="${esc(a.tag)}" data-a="readann" data-v="${a.id}"><span class="anc-i">${I(ANN_IC[a.tag]||"bell",i===0&&nw?24:20,2.2)}</span><span class="anc-m"><span class="anc-t"><em>${esc(a.tag)}</em><small>${esc(a.date)}</small>${nw?`<i class="anc-n">NEW</i>`:""}</span><b>${esc(a.title)}</b><p>${esc(a.body)}</p></span></button>`}).join("")}</div></div>`};

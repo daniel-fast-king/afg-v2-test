@@ -1,0 +1,49 @@
+You are converting ONE finished HTML study note into ONE JavaScript data file for a mobile app.
+
+STEP 0 - FILL THESE TWO (I will tell you them with the HTML):
+  SUBJECT = <physics | math | logic | english | geography | psychology>
+  CHAPTER = <1 to 5>
+The file name is  <SUBJECT>-ch<CHAPTER>.js   (example: math-ch1.js)
+The note key is the same without ".js"       (example: "math-ch1")
+
+THE ONE RULE THAT MATTERS MOST
+Do NOT rewrite, shorten, reorder, summarise, translate or "improve" the note. Every word, number, symbol, emoji, table, example, memory trick, colour, font, size, spacing, border and gradient stays EXACTLY as in my HTML. You are only moving it into a JS file and applying the three layout fixes below.
+
+THE THREE LAYOUT FIXES (these are the ONLY changes you may make)
+1. NO SIDE SCROLLING, ANYWHERE.
+   - The top <nav> row of chips must not scroll sideways. Keep the same chips and the same links, but let them wrap onto several lines (flex-wrap: wrap), no overflow-x, and not sticky.
+   - Tables must never scroll sideways. Remove "display:block" and "overflow-x:auto" from table. Use display:table; width:100%; and let text wrap inside the cells. If a table has many columns, make its padding and font-size a little smaller so it fits a 320px-wide phone with no horizontal scroll.
+   - Nothing else (code, formulas, boxes, images) may be wider than the screen. Long text must wrap.
+2. NO TOGGLES / NO COLLAPSIBLES.
+   - Remove every <details>/<summary> (and any other tap-to-open/close, accordion, tab or show/hide button).
+   - Everything is always visible. For the self-test: show each question as a bold line, then its answer directly under it, always visible (keep the same colours/box styling the note already uses for answers, or a simple card if none).
+3. NO ZOOM.
+   - Do not add any zoom buttons, pinch-zoom scripts or scaling. The page is plain responsive content with normal text size.
+
+Everything else stays: the header banner, the colours, the dark-mode @media (prefers-color-scheme: dark) rules (keep them exactly, the app switches them itself), the section borders, badges, memory-trick boxes, grids, footer.
+Do not add any <script> to the note. Do not add external links, fonts or images from the internet.
+
+OUTPUT FORMAT - give me ONE file, exactly this shape, and nothing else (no explanation, no markdown outside the code block):
+
+window.SHORT_NOTES = window.SHORT_NOTES || {};
+window.SHORT_NOTES["<SUBJECT>-ch<CHAPTER>"] = {
+  title: "<short chapter title only, e.g. Propositional Logic and Set Theory>",
+  css: `<everything that was inside <style>...</style>, with the three fixes applied>`,
+  html: `<everything that was inside <body>...</body> (NOT the <html>, <head> or <body> tags themselves), with the three fixes applied>`
+};
+
+ESCAPING (the css and html are JavaScript template literals, so this must be perfect or the file breaks):
+  - every backslash  \   becomes  \\
+  - every backtick   `   becomes  \`
+  - every             ${  becomes  \${
+Nothing else needs escaping. Keep real line breaks as they are.
+
+BEFORE YOU ANSWER, CHECK:
+  [ ] file would be named <SUBJECT>-ch<CHAPTER>.js and the key matches
+  [ ] all sections, all tables, all 20 self-test questions and answers are still there (nothing dropped)
+  [ ] no <details>, no <summary>, no overflow-x, no position:sticky nav, no zoom
+  [ ] backticks, backslashes and ${ are escaped
+  [ ] only ONE code block, nothing outside it
+
+Here is the HTML:
+<PASTE THE HTML HERE>

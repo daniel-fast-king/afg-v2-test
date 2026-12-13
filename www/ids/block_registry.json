@@ -1,0 +1,761 @@
+{
+ "_readme": "Block numbers are LABELS, not positions. Never renumber. A new block gets last_block_number+1 and the registry is updated. A deleted block keeps its number (retired).",
+ "notes": {
+  "geography-ch1": {
+   "sections": {
+    "c1": {
+     "last_block_number": 13
+    },
+    "c2": {
+     "last_block_number": 16
+    },
+    "c3": {
+     "last_block_number": 7
+    },
+    "c4": {
+     "last_block_number": 8
+    },
+    "c5": {
+     "last_block_number": 7
+    },
+    "c6": {
+     "last_block_number": 10
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "heat": {
+     "last_block_number": 3
+    },
+    "test": {
+     "last_block_number": 15
+    }
+   }
+  },
+  "geography-ch3": {
+   "sections": {
+    "c1": {
+     "last_block_number": 13
+    },
+    "c10": {
+     "last_block_number": 11
+    },
+    "c11": {
+     "last_block_number": 12
+    },
+    "c12": {
+     "last_block_number": 5
+    },
+    "c2": {
+     "last_block_number": 9
+    },
+    "c3": {
+     "last_block_number": 6
+    },
+    "c4": {
+     "last_block_number": 15
+    },
+    "c5": {
+     "last_block_number": 5
+    },
+    "c6": {
+     "last_block_number": 8
+    },
+    "c7": {
+     "last_block_number": 5
+    },
+    "c8": {
+     "last_block_number": 8
+    },
+    "c9": {
+     "last_block_number": 11
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 5
+    },
+    "test": {
+     "last_block_number": 21
+    }
+   }
+  },
+  "geography-ch4": {
+   "sections": {
+    "c1": {
+     "last_block_number": 5
+    },
+    "c2": {
+     "last_block_number": 5
+    },
+    "c3": {
+     "last_block_number": 6
+    },
+    "c4": {
+     "last_block_number": 5
+    },
+    "c5": {
+     "last_block_number": 6
+    },
+    "c6": {
+     "last_block_number": 10
+    },
+    "c7": {
+     "last_block_number": 4
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 3
+    },
+    "test": {
+     "last_block_number": 13
+    }
+   }
+  },
+  "geography-ch5": {
+   "sections": {
+    "c1": {
+     "last_block_number": 3
+    },
+    "c2": {
+     "last_block_number": 14
+    },
+    "c3": {
+     "last_block_number": 6
+    },
+    "c4": {
+     "last_block_number": 8
+    },
+    "c5": {
+     "last_block_number": 5
+    },
+    "c6": {
+     "last_block_number": 12
+    },
+    "c7": {
+     "last_block_number": 6
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 3
+    },
+    "test": {
+     "last_block_number": 14
+    }
+   }
+  },
+  "geography-ch6": {
+   "sections": {
+    "c1": {
+     "last_block_number": 7
+    },
+    "c2": {
+     "last_block_number": 4
+    },
+    "c3": {
+     "last_block_number": 9
+    },
+    "c4": {
+     "last_block_number": 5
+    },
+    "c5": {
+     "last_block_number": 3
+    },
+    "c6": {
+     "last_block_number": 13
+    },
+    "c7": {
+     "last_block_number": 6
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 3
+    },
+    "test": {
+     "last_block_number": 16
+    }
+   }
+  },
+  "geography-ch7": {
+   "sections": {
+    "c1": {
+     "last_block_number": 5
+    },
+    "c2": {
+     "last_block_number": 14
+    },
+    "c3": {
+     "last_block_number": 7
+    },
+    "c4": {
+     "last_block_number": 10
+    },
+    "c5": {
+     "last_block_number": 13
+    },
+    "c6": {
+     "last_block_number": 8
+    },
+    "c7": {
+     "last_block_number": 18
+    },
+    "c8": {
+     "last_block_number": 13
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 3
+    },
+    "test": {
+     "last_block_number": 17
+    }
+   }
+  },
+  "logic-ch3": {
+   "sections": {
+    "c1": {
+     "last_block_number": 11
+    },
+    "c2": {
+     "last_block_number": 6
+    },
+    "c3": {
+     "last_block_number": 5
+    },
+    "c4": {
+     "last_block_number": 8
+    },
+    "c5": {
+     "last_block_number": 4
+    },
+    "c6": {
+     "last_block_number": 6
+    },
+    "c7": {
+     "last_block_number": 2
+    },
+    "c8": {
+     "last_block_number": 8
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 3
+    },
+    "test": {
+     "last_block_number": 23
+    }
+   }
+  },
+  "logic-ch4": {
+   "sections": {
+    "c1": {
+     "last_block_number": 5
+    },
+    "c2": {
+     "last_block_number": 3
+    },
+    "c3": {
+     "last_block_number": 2
+    },
+    "c4": {
+     "last_block_number": 3
+    },
+    "c5": {
+     "last_block_number": 1
+    },
+    "c6": {
+     "last_block_number": 6
+    },
+    "c7": {
+     "last_block_number": 3
+    },
+    "c8": {
+     "last_block_number": 6
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 3
+    },
+    "test": {
+     "last_block_number": 23
+    }
+   }
+  },
+  "logic-ch5": {
+   "sections": {
+    "c1": {
+     "last_block_number": 5
+    },
+    "c2": {
+     "last_block_number": 8
+    },
+    "c3": {
+     "last_block_number": 10
+    },
+    "c4": {
+     "last_block_number": 6
+    },
+    "c5": {
+     "last_block_number": 8
+    },
+    "c6": {
+     "last_block_number": 1
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 3
+    },
+    "test": {
+     "last_block_number": 28
+    }
+   }
+  },
+  "math-ch1": {
+   "sections": {
+    "c1": {
+     "last_block_number": 7
+    },
+    "c2": {
+     "last_block_number": 33
+    },
+    "c3": {
+     "last_block_number": 16
+    },
+    "c4": {
+     "last_block_number": 17
+    },
+    "c5": {
+     "last_block_number": 6
+    },
+    "c6": {
+     "last_block_number": 31
+    },
+    "c7": {
+     "last_block_number": 27
+    },
+    "c8": {
+     "last_block_number": 27
+    },
+    "c9": {
+     "last_block_number": 28
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 5
+    },
+    "test": {
+     "last_block_number": 21
+    }
+   }
+  },
+  "physics-ch3": {
+   "sections": {
+    "c1": {
+     "last_block_number": 10
+    },
+    "c10": {
+     "last_block_number": 16
+    },
+    "c2": {
+     "last_block_number": 11
+    },
+    "c3": {
+     "last_block_number": 18
+    },
+    "c4": {
+     "last_block_number": 9
+    },
+    "c5": {
+     "last_block_number": 13
+    },
+    "c6": {
+     "last_block_number": 10
+    },
+    "c7": {
+     "last_block_number": 12
+    },
+    "c8": {
+     "last_block_number": 18
+    },
+    "c9": {
+     "last_block_number": 10
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 5
+    },
+    "test": {
+     "last_block_number": 21
+    }
+   }
+  },
+  "physics-ch4": {
+   "sections": {
+    "c1": {
+     "last_block_number": 12
+    },
+    "c10": {
+     "last_block_number": 6
+    },
+    "c11": {
+     "last_block_number": 13
+    },
+    "c12": {
+     "last_block_number": 11
+    },
+    "c2": {
+     "last_block_number": 15
+    },
+    "c3": {
+     "last_block_number": 19
+    },
+    "c4": {
+     "last_block_number": 9
+    },
+    "c5": {
+     "last_block_number": 13
+    },
+    "c6": {
+     "last_block_number": 16
+    },
+    "c7": {
+     "last_block_number": 13
+    },
+    "c8": {
+     "last_block_number": 16
+    },
+    "c9": {
+     "last_block_number": 7
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 5
+    },
+    "test": {
+     "last_block_number": 21
+    }
+   }
+  },
+  "physics-ch5": {
+   "sections": {
+    "c1": {
+     "last_block_number": 10
+    },
+    "c2": {
+     "last_block_number": 9
+    },
+    "c3": {
+     "last_block_number": 8
+    },
+    "c4": {
+     "last_block_number": 8
+    },
+    "c5": {
+     "last_block_number": 9
+    },
+    "c6": {
+     "last_block_number": 3
+    },
+    "c7": {
+     "last_block_number": 13
+    },
+    "c8": {
+     "last_block_number": 14
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 3
+    },
+    "test": {
+     "last_block_number": 17
+    }
+   }
+  },
+  "physics-ch6": {
+   "sections": {
+    "c1": {
+     "last_block_number": 6
+    },
+    "c10": {
+     "last_block_number": 12
+    },
+    "c11": {
+     "last_block_number": 18
+    },
+    "c2": {
+     "last_block_number": 7
+    },
+    "c3": {
+     "last_block_number": 7
+    },
+    "c4": {
+     "last_block_number": 5
+    },
+    "c5": {
+     "last_block_number": 10
+    },
+    "c6": {
+     "last_block_number": 9
+    },
+    "c7": {
+     "last_block_number": 6
+    },
+    "c8": {
+     "last_block_number": 7
+    },
+    "c9": {
+     "last_block_number": 8
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 4
+    },
+    "test": {
+     "last_block_number": 25
+    }
+   }
+  },
+  "physics-ch7": {
+   "sections": {
+    "c1": {
+     "last_block_number": 3
+    },
+    "c2": {
+     "last_block_number": 16
+    },
+    "c3": {
+     "last_block_number": 9
+    },
+    "c4": {
+     "last_block_number": 11
+    },
+    "c5": {
+     "last_block_number": 9
+    },
+    "c6": {
+     "last_block_number": 12
+    },
+    "c7": {
+     "last_block_number": 12
+    },
+    "c8": {
+     "last_block_number": 25
+    },
+    "c9": {
+     "last_block_number": 17
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 4
+    },
+    "test": {
+     "last_block_number": 26
+    }
+   }
+  },
+  "psychology-ch3": {
+   "sections": {
+    "c1": {
+     "last_block_number": 8
+    },
+    "c2": {
+     "last_block_number": 3
+    },
+    "c3": {
+     "last_block_number": 7
+    },
+    "c4": {
+     "last_block_number": 18
+    },
+    "c5": {
+     "last_block_number": 6
+    },
+    "c6": {
+     "last_block_number": 9
+    },
+    "c7": {
+     "last_block_number": 6
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 3
+    },
+    "test": {
+     "last_block_number": 16
+    }
+   }
+  },
+  "psychology-ch4": {
+   "sections": {
+    "c1": {
+     "last_block_number": 6
+    },
+    "c2": {
+     "last_block_number": 14
+    },
+    "c3": {
+     "last_block_number": 4
+    },
+    "c4": {
+     "last_block_number": 4
+    },
+    "c5": {
+     "last_block_number": 8
+    },
+    "c6": {
+     "last_block_number": 4
+    },
+    "c7": {
+     "last_block_number": 10
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 3
+    },
+    "test": {
+     "last_block_number": 17
+    }
+   }
+  },
+  "psychology-ch5": {
+   "sections": {
+    "c1": {
+     "last_block_number": 4
+    },
+    "c2": {
+     "last_block_number": 3
+    },
+    "c3": {
+     "last_block_number": 3
+    },
+    "c4": {
+     "last_block_number": 4
+    },
+    "c5": {
+     "last_block_number": 3
+    },
+    "c6": {
+     "last_block_number": 4
+    },
+    "c7": {
+     "last_block_number": 8
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 3
+    },
+    "test": {
+     "last_block_number": 18
+    }
+   }
+  },
+  "psychology-ch6": {
+   "sections": {
+    "c1": {
+     "last_block_number": 5
+    },
+    "c2": {
+     "last_block_number": 4
+    },
+    "c3": {
+     "last_block_number": 4
+    },
+    "c4": {
+     "last_block_number": 6
+    },
+    "c5": {
+     "last_block_number": 4
+    },
+    "c6": {
+     "last_block_number": 1
+    },
+    "c7": {
+     "last_block_number": 4
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 3
+    },
+    "test": {
+     "last_block_number": 19
+    }
+   }
+  },
+  "psychology-ch7": {
+   "sections": {
+    "c1": {
+     "last_block_number": 5
+    },
+    "c2": {
+     "last_block_number": 2
+    },
+    "c3": {
+     "last_block_number": 5
+    },
+    "c4": {
+     "last_block_number": 4
+    },
+    "c5": {
+     "last_block_number": 3
+    },
+    "c6": {
+     "last_block_number": 10
+    },
+    "c7": {
+     "last_block_number": 10
+    },
+    "cheat": {
+     "last_block_number": 2
+    },
+    "map": {
+     "last_block_number": 3
+    },
+    "test": {
+     "last_block_number": 21
+    }
+   }
+  }
+ },
+ "home_sections": [
+  "HHERO",
+  "HCONT",
+  "HBENTO",
+  "HCHART",
+  "HTICK"
+ ]
+}

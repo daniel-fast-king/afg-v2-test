@@ -1,0 +1,23 @@
+/* ---------- shortnotes.css · Short notes: subject cards, chapter rows, full-screen note frame ---------- */
+.snhint{font-size:.76rem;font-weight:600;margin:4px 0 12px}
+.sng{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.snc{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:150px;padding:16px;border-radius:26px;text-align:left;border:1px solid var(--border);box-shadow:var(--sh-soft);overflow:hidden}
+.snc.t0{background:var(--a);color:var(--a-fg);border-color:transparent}
+.snc.t1{background:var(--ink);color:var(--ink-fg)}
+.snc.t2{background:var(--card);color:var(--fg)}
+.snc:last-child:nth-child(odd){grid-column:1/-1;min-height:120px}
+.sngl{position:absolute;left:16px;top:10px;font-family:var(--num);font-size:2.6rem;font-weight:700;line-height:1;opacity:.9}
+.snnm{font-size:1.28rem;font-weight:700;letter-spacing:-.03em}
+.snct{font-size:.72rem;font-weight:600;opacity:.7}
+.snar{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:999px;display:grid;place-items:center;background:rgba(127,127,127,.22)}
+.snrow .snnum{font-size:1.05rem;font-weight:800}
+.snrow.off2{opacity:.62}
+.snchev{display:grid;place-items:center;color:var(--mut)}
+.snsoon{font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.scr.shn{overflow:hidden;padding-bottom:0;display:flex;flex-direction:column}
+.scr.shn .top{flex:none;position:relative}
+.shf{flex:1 1 auto;width:100%;min-height:0;border:0;display:block;background:var(--bg)}
+/* the note page is pure white in light mode (pure black in dark mode is already the app's own black) */
+.shf{overscroll-behavior:contain}
+[data-theme="light"] .scr.shn,[data-theme="light"] .shf{background:#fff}
+[data-theme="light"] .scr.shn .top{background:linear-gradient(#fff 70%,transparent)}
