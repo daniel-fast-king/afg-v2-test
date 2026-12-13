@@ -12,12 +12,12 @@ const ABOUT_ME={
   photo:"me.png", /* your picture: put me.png next to index.html. If the file is missing, your initials show instead */
   theme:"app",
   tag:"Batch 19",
-  quote:"Knowledge was never meant to be rented.",
-  labels:["The market","The answer","The warning"],
+  quote:"Built by a student, for students.",
+  labels:["The idea","What is inside","Get in touch"],
   bio:[
-    "Somewhere on this campus, final exams are for sale. Notes locked behind price tags. Answers behind a wall. Students paying for the right to study.",
-    "So Daniel Gebrehiwet of Batch 19 built AFG. Every past paper. Every chapter. Every answer explained. No toll. No lock. No ransom.",
-    "I am just warming up. I am coming for every paywall that stands between a student and their knowledge. Found a mistake or have an idea? Message me. I read everything."
+    "AFG started in Batch 19 at Arba Minch University with one goal: every past exam, chapter note and worked answer for first-year courses in one place, on your phone.",
+    "Daniel Gebrehiwet of Batch 19 built AFG. Past papers, chapter notes, short notes, slides and practice tests for every freshman subject, organised so you find what you need in seconds.",
+    "AFG keeps growing with new subjects and features. Found a mistake or have an idea? Message me. I read every message."
   ]
 };
 

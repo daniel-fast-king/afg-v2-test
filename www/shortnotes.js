@@ -292,5 +292,6 @@ Object.assign(H,{
     const q=v.split("|"),s=SUBJECTS.find(x=>x.name===q[0]),f=s&&STUDY_FILES[s.name]&&STUDY_FILES[s.name][+q[1]];if(!f)return;
     const paths=sfPaths(s.name,f),id="sf-"+s.name+"-"+q[1];
     if(f.k==="img"){window.AFG_EXAM_PICS=window.AFG_EXAM_PICS||{};window.AFG_EXAM_PICS[id]={title:f.t,sub:s.name,names:paths};go("viewer",{id,title:f.t,sub:s.name,mode:"picture"});return}
+    if(window.AFGVault){const st=AFGVault.state(paths,[f.k==="pptx"?"ppt":f.k==="docx"?"doc":"pdf"]);if(st==="none"){toast("Not available yet","info",{key:"sf-none",icon:"info",sub:"This file has not been uploaded yet. Check again soon."});return}if(st==="wait"&&!navigator.onLine){toast("Needs internet once","info",{key:"sf-off",sub:"Connect once to check and download this file."});return}}
     go("viewer",{id,title:f.t,sub:s.name,mode:"notes",file:paths,kinds:[f.k==="pptx"?"ppt":f.k==="docx"?"doc":"pdf"],kind:f.k==="pptx"?"slides":undefined,pages:6})}
 });

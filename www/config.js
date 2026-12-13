@@ -19,7 +19,7 @@ const AFG_API="";
    Leave AFG_API alone until the full backend (subscription, AI, media) exists: setting it switches those screens to server mode. */
 const AFG_SYNC_API="";
 /* AFG_PUBKEY: the PUBLIC key made by tools/keys.js (safe to put here). Only scripts signed with your private key will ever run. Empty = remote scripts never run. */
-const AFG_PUBKEY="";
+const AFG_PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAElhPqMlDGbmrKJtLf/p1myUl7XIQabBv3TnJlu2pGgawQ95k7CUScfEqoPQGd0EIq8dNkSVtzOQagsrS0htSy1A==";
 const TG_BUY_READY=false;
 const FREE_AI=15;
 

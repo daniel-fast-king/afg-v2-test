@@ -33,9 +33,14 @@ function viaManifest(names,kinds){
    if(!sc)return;if(dir&&f.toLowerCase().indexOf(dir)===0)sc+=.5;
    if(!hit.has(f)||hit.get(f)<sc)hit.set(f,sc)})});
  return[...hit.entries()].sort((a,b)=>b[1]-a[1]).map(x=>[enc(x[0]),KIND_OF_EXT[x[0].split(".").pop().toLowerCase()],x[0].split("/").pop()])}
-async function find(names,kinds){
+async function find(names,kinds,dl){
  const m=viaManifest(names,kinds);
  for(const v of m){const b=await grab(v[0]);if(b&&magic(b,v[1]))return{buf:b,kind:v[1],name:v[2]}}
+ const V=window.AFGVault;
+ if(V){
+  let x=await V.read(names,kinds);if(x&&magic(x.buf,x.kind))return x;
+  if(!dl){const st=V.state(names,kinds);if(st==="cloud")return{cloud:true}}
+  else if(await V.ensure(names,kinds)){x=await V.read(names,kinds);if(x&&magic(x.buf,x.kind))return x}}
  return findProbe(names,kinds)}
 async function findProbe(names,kinds){
  const c=[];(names||[]).filter(Boolean).forEach(n=>{const k=kindOf(n),ds=n.indexOf("/")>=0?[""]:DIRS,vs=[];
@@ -161,7 +166,7 @@ window.AFGReaderEngine={
  async open(id,p){
   delete D[id];this.why=null;
   const kinds=p.kinds||(p.kind==="slides"?["ppt"]:["pdf","doc"]),names=p.file?[].concat(p.file):[id,p.title,(p.title||"").split(" · ")[0]];
-  let hit=null;try{hit=await find(names,kinds)}catch(e){}
+  let hit=null;try{hit=await find(names,kinds,true)}catch(e){}
   const E=this;
   if(hit){try{return hit.kind==="pdf"?await openPdf(id,hit.buf,hit.name):hit.kind==="doc"?await openDoc(id,hit.buf,hit.name):await openPpt(id,hit.buf,hit.name)}catch(e){try{console.error(e)}catch(_){}delete D[id];E.why={type:"broken",file:hit.name,err:String(e&&e.message||e).slice(0,160)};if(p.file)return null}}
   if(p.file){if(!E.why)E.why={type:"missing",names:[].concat(p.file).map(x=>String(x).split("/").pop()),dir:String([].concat(p.file)[0]||"").replace(/[^/]*$/,"")};return null}
@@ -170,5 +175,5 @@ window.AFGReaderEngine={
  search(id,q){const d=D[id];return d?d.search(q):AFG_MOCK.search(id,q)},
  notes(id,i){const d=D[id];return d&&d.notes?d.notes(i):AFG_MOCK.notes(id,i)}
 };
-window.AFGF={find,has:(names,kinds)=>find(names,kinds).then(Boolean,()=>false)};
+window.AFGF={find,local:(n,k)=>viaManifest(n,k||["pdf","doc","ppt"]).length>0,has:(names,kinds)=>find(names,kinds,false).then(Boolean,()=>false)};
 })();

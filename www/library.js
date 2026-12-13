@@ -12,7 +12,7 @@ const SFC={pdf:"#e5484d",pptx:"#f08a24",docx:"#3b82f6",img:"#22a06b"},SFL={pdf:"
 const sfIcon=k=>`<svg class="sfi" viewBox="0 0 44 54" width="40" height="49" aria-hidden="true"><path d="M6 2h22l12 12v36a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="${SFC[k]||"#888"}"/><path d="M28 2l12 12H30a2 2 0 0 1-2-2z" fill="#fff" fill-opacity=".38"/><text x="22" y="41" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="11" fill="#fff">${SFL[k]||"FILE"}</text></svg>`;
 function libSubjects(k){
   if(k==="short")return `<p class="mut snhint">Pick a subject</p><div class="lsg">${SUBJECTS.map((s,i)=>`<button class="lsc t${i%3}" data-a="lsub" data-v="${i}" aria-label="${esc(s.name)}, ${libCount(k,s.name)}"><span class="lsgl">${LGLY[s.name]||"•"}</span><span class="lsnm">${esc(s.name)}</span><span class="lsct">${libCount(k,s.name)}</span></button>`).join("")}</div>`;
-  return `<p class="mut snhint">Pick a subject</p><div class="lwl">${SUBJECTS.map((s,i)=>`<button class="lsr" data-a="lsub" data-v="${i}" aria-label="${esc(s.name)}, ${libCount(k,s.name)}"><span class="lsgl2 t${i%3}">${LGLY[s.name]||"•"}</span><span class="f1"><b>${esc(s.name)}</b><small>${libCount(k,s.name)}</small></span><span class="lsar">${I("chevR",18,2.4)}</span></button>`).join("")}</div>`;
+  const HIDE=k==="notes"?["Logic","Math"]:[];return `<p class="mut snhint">Pick a subject</p><div class="lwl">${SUBJECTS.map((s,i)=>HIDE.includes(s.name)?"":`<button class="lsr" data-a="lsub" data-v="${i}" aria-label="${esc(s.name)}, ${libCount(k,s.name)}"><span class="lsgl2 t${i%3}">${LGLY[s.name]||"•"}</span><span class="f1"><b>${esc(s.name)}</b><small>${libCount(k,s.name)}</small></span><span class="lsar">${I("chevR",18,2.4)}</span></button>`).join("")}</div>`;
 }
 function libSoon(){return `<div class="lsoon"><span class="lsoon-i">${I("pres",30,2)}</span><em>Coming soon</em><h3 class="disp">PPTX slides</h3><p>Lecture slides for every subject are on the way. Your materials and short notes are ready to use right now.</p><button class="btn btn-p" data-a="ltab" data-v="notes">${I("notebook",16)}Open Materials</button></div>`}
 V.library=p=>{
@@ -25,7 +25,12 @@ V.library=p=>{
 V.libsub=p=>{
   const s=SUBJECTS[p.si||0],k=p.k||"notes",grs=sfGroups(s.name,k),g=grs.indexOf(p.g)>=0?p.g:grs[0],items=sfList(s.name,k).map((f,i)=>({f,i})).filter(x=>(x.f.g||"")===g);
   const sw=grs.length>1?`<div class="mdseg" role="tablist" style="grid-template-columns:repeat(${grs.length},1fr)">${grs.map(x=>`<button role="tab" aria-selected="${x===g}" class="${x===g?"on":""}" data-a="lgrp" data-v="${esc(x)}"><span>${esc(x)}</span><i>${sfList(s.name,k).filter(f=>(f.g||"")===x).length}</i></button>`).join("")}</div>`:"";
-  const row=x=>`<button class="sfr" data-a="sfopen" data-v="${esc(s.name)}|${x.i}|${k}">${sfIcon(x.f.k)}<span class="f1"><b>${esc(x.f.t)}</b><small>${SFN[x.f.k]||"File"}</small></span><span class="lsar">${I("chevR",18,2.4)}</span></button>`;
+  const row=x=>`<button class="sfr${sfOff(s.name,x.f)?" off":""}" data-a="sfopen" data-v="${esc(s.name)}|${x.i}|${k}">${sfIcon(x.f.k)}<span class="f1"><b>${esc(x.f.t)}</b><small>${SFN[x.f.k]||"File"}${sfState(s.name,x.f)}</small></span><span class="lsar">${I("chevR",18,2.4)}</span></button>`;
   return `<div class="scr">${topBar(s.name.toUpperCase())}<div class="px"><p class="eyebrow">${LTITLE[k]}</p><h1 class="disp" style="font-size:2rem;margin-top:6px">${esc(s.name)}</h1>${sw}<div class="lwl" style="margin-top:12px">${items.length?items.map(row).join(""):`<div class="mdem">${I("file",22)}<b>Nothing added yet</b><p class="mut">${esc(s.name)} ${LTITLE[k].toLowerCase()} will appear here once they are added.</p></div>`}</div></div></div>`;
 };
 /* the tap handlers (H.ltop, H.lsub) live at the end of shortnotes.js, because H is created in actions.js which loads after this file */
+
+/* status under each file: ready / downloaded / tap to download / not available yet */
+const sfSt=(n,f)=>window.AFGVault?AFGVault.state(sfPaths(n,f),[f.k==="pptx"?"ppt":f.k==="docx"?"doc":"pdf"]):"bundled";
+const sfOff=(n,f)=>f.k!=="img"&&sfSt(n,f)==="none";
+const sfState=(n,f)=>{if(f.k==="img")return"";const t=sfSt(n,f);return t==="none"?" · Not available yet":t==="cloud"?" · Tap to download":t==="vault"?" · Downloaded":t==="wait"?" · Checking…":""};

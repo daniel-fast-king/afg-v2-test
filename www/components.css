@@ -1974,3 +1974,4 @@ html:not(.lite) .mdlk{animation:mdglow 2.6s ease-in-out infinite}
 
 .abn-nm .l1{font-size:min(2.15rem,9.4vw);letter-spacing:-.04em}
 .abn-nm .l2{font-size:min(2.15rem,9.4vw);letter-spacing:-.04em}
+.sfr.off{opacity:.45}.sfr.off .lsar{visibility:hidden}
