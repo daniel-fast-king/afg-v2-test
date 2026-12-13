@@ -1,0 +1,8 @@
+name = "afg-api"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# create it once with:  wrangler kv namespace create AFG   then paste the id it prints
+[[kv_namespaces]]
+binding = "AFG"
+id = "PASTE_KV_NAMESPACE_ID_HERE"
