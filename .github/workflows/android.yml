@@ -22,6 +22,8 @@ jobs:
         run: chmod +x android/gradlew
       - name: Create android project if missing
         run: '[ -d android ] || npx cap add android'
+      - name: List the PDF / PPTX files inside the app
+        run: node scripts/make-manifest.js
       - run: npx cap sync android
       - name: Build debug APK
         working-directory: android
