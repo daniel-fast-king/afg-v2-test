@@ -2,6 +2,9 @@
   "name": "afg-app",
   "version": "2.0.0",
   "private": true,
+  "scripts": {
+    "manifest": "node scripts/make-manifest.js"
+  },
   "description": "AFG v2 study app (Capacitor wrapper)",
   "dependencies": {
     "@capacitor/android": "^7.0.0",
