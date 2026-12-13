@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#000000">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>AFG · Arbaminch Freshman Guide</title>
+<meta name="description" content="Past exams, notes, slides, podcasts and practice tests for Arba Minch University freshmen.">
+<link rel="icon" href="logo.png">
+<link rel="preload" as="image" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+
+<script>
+(function(){
+  var t="dark";
+  try{var s=JSON.parse(localStorage.getItem("afg_app_state_v2")||"null");if(s&&s.theme)t=s.theme}catch(e){}
+  var d=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
+  var h=document.documentElement;
+  h.setAttribute("data-theme",d?"dark":"light");
+  var m=document.querySelector('meta[name="theme-color"]');
+  if(m)m.setAttribute("content",d?"#000000":"#F3F3F0");
+})();
+</script>
+
+<script>
+(function(){function f(){var v=(window.visualViewport?visualViewport.height:innerHeight);document.documentElement.style.setProperty("--vh",v+"px")}
+f();addEventListener("resize",f);addEventListener("orientationchange",f);if(window.visualViewport)visualViewport.addEventListener("resize",f)})();
+</script>
+<style>
+html{background:#000000;color-scheme:dark}
+html[data-theme="light"]{background:#F3F3F0;color-scheme:light}
+html,body{margin:0;height:100%}
+#splash{position:fixed;inset:0;z-index:9999;background:#000000;color:#fff;transition:opacity .2s ease-out;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html[data-theme="light"] #splash{background:#F3F3F0;color:#111}
+#splash.x{opacity:0;pointer-events:none}
+#splash .sl{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;object-fit:contain}
+#splash .st{position:absolute;left:0;right:0;bottom:calc(36px + env(safe-area-inset-bottom,0px));text-align:center;line-height:1.25}
+#splash .st small{display:block;font-size:.78rem;font-weight:500;letter-spacing:.04em;opacity:.6}
+#splash .st b{display:block;font-size:1.05rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+</style>
+
+<link rel="stylesheet" href="base.css?v=5e8">
+<link rel="stylesheet" href="layout.css?v=5e7">
+<link rel="stylesheet" href="components.css?v=6a9">
+<link rel="stylesheet" href="shell.css?v=5e8">
+<link rel="stylesheet" href="shortnotes.css?v=5e7">
+<link rel="stylesheet" href="reader.css?v=6a1">
+<link rel="stylesheet" href="gold.css?v=5fa">
+</head>
+<body>
+
+<!-- Mount points: shared contract. Do not rename. -->
+<div id="app">
+  <div id="screen"></div>
+  <div id="chrome"></div>
+  <div id="layer"></div>
+  <div id="mdlayer"></div>
+  <div id="mdplayer"></div>
+  <div id="dlayer"></div>
+  <div id="toasts"></div>
+</div>
+
+<div id="splash" role="status" aria-live="polite">
+  <img class="sl" src="logo.png" alt="" onerror="this.style.display='none'">
+  <div class="st"><small>Arbaminch Freshman</small><b>Guide</b></div>
+</div>
+
+<!-- foundation -->
+<script src="config.js?v=5e7" defer></script>
+<script src="icons.js?v=5e7" defer></script>
+<script src="content.js?v=5e7" defer></script>
+<script src="storage.js?v=5e7" defer></script>
+<script src="confetti.js?v=1" defer></script>
+<script src="core.js?v=5e8" defer></script>
+<script src="router.js?v=5f5" defer></script>
+<script src="ui.js?v=5f2" defer></script>
+
+<!-- entry screens and home -->
+<script src="welcome.js?v=5e7" defer></script>
+<script src="login.js?v=5e7" defer></script>
+<script src="home.js?v=5e7" defer></script>
+
+<!-- study -->
+<script src="study-files.js?v=2" defer></script>
+<script src="library.js?v=5fx" defer></script>
+<script src="exams.js?v=5e7" defer></script>
+<script src="pdfplayer.js?v=5f4" defer></script>
+<script src="bridge.js?v=5fc" defer></script>
+<script src="files.js?v=2" defer></script>
+<script src="pdfpages.js?v=5f5" defer></script>
+<script src="pptxplayer.js?v=5f4" defer></script>
+<script src="picviewer.js?v=3" defer></script>
+
+<!-- practice -->
+<script src="qengine.js?v=5e7" defer></script>
+<script src="qtest.js?v=5e7" defer></script>
+<script src="testyourself.js?v=5e7" defer></script>
+
+<!-- progress -->
+<script src="leaderboard.js?v=6a1" defer></script>
+<script src="streak.js?v=5e7" defer></script>
+<script src="quantspark.js?v=5e7" defer></script>
+<script src="weakspots.js?v=5e7" defer></script>
+
+<!-- you -->
+<script src="me.js?v=5e7" defer></script>
+<script src="bookmarks.js?v=5e7" defer></script>
+<script src="downloads.js?v=5e7" defer></script>
+<script src="inbox.js?v=5e8" defer></script>
+<script src="about.js?v=6a9" defer></script>
+<script src="help.js?v=5e7" defer></script>
+
+<!-- overlays, Ask AI, handlers -->
+<script src="sidebar.js?v=5e7" defer></script>
+<script src="popup.js?v=5e7" defer></script>
+<script src="ai.js?v=6a1" defer></script>
+<script src="render.js?v=5e7" defer></script>
+<script src="actions.js?v=6a1" defer></script>
+<script src="study.js?v=5e7" defer></script>
+<!-- settings.js adds its handlers to H, so it must come after actions.js -->
+<script src="settings.js?v=5e7" defer></script>
+<!-- short notes: subjects > chapters > note (note files live in the shortnotes/ folder) -->
+<script src="shortnotes.js?v=5e7" defer></script>
+
+<!-- packages, subscription, media -->
+<script src="packages.js?v=5e7" defer></script>
+<script src="subscription.js?v=5e7" defer></script>
+<script src="vipt.js?v=5e7" defer></script>
+<script src="media.js?v=5e9" defer></script>
+
+<!-- native.js: Kotlin bridge (status bar, background sync, notifications, upload queue). Does nothing in a plain browser. -->
+<script src="native.js?v=1" defer></script>
+
+<script src="boot.js?v=5e7" defer></script>
+
+<script>
+/* splash: waits for the app to draw; if a file was slow to load it silently retries instead of showing an error screen */
+(function(){
+  var t0=Date.now();
+  function done(){var sp=document.getElementById("splash"),sc=document.getElementById("screen");
+    if(!sp)return true;
+    if(sc&&sc.firstElementChild){try{sessionStorage.removeItem("afg_retry")}catch(e){}var w=Math.max(0,800-(Date.now()-t0));setTimeout(function(){sp.className="x";setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},220)},w);return true}
+    return false}
+  function tick(){if(done())return;
+    if(Date.now()-t0>6000){var n=0;try{n=+sessionStorage.getItem("afg_retry")||0}catch(e){}
+      if(n<2){try{sessionStorage.setItem("afg_retry",n+1)}catch(e){}location.reload();return}
+      return}
+    setTimeout(tick,150)}
+  document.addEventListener("DOMContentLoaded",function(){setTimeout(tick,0)});
+})();
+</script>
+</body>
+</html>
