@@ -6,7 +6,7 @@
    Needs AFG_SYNC_API in config.js (Supabase). Each batch has its own number, waits on the phone until the server confirms, and the server ignores a repeat. */
 (()=>{
 const CB=window.AFG_CODEBOOK;if(!CB||typeof S==="undefined")return;
-const BATCH_LINES=300,SEAL_HIDDEN_MIN=20,MAX_AGE=15*6e4,WIN=15*6e4,MAX_BODY=17000,SNAP_MS=30000,STOP_MS=450,MAX_BUF=2500;
+const BATCH_LINES=300,SEAL_HIDDEN_MIN=3,MAX_AGE=15*6e4,WIN=15*6e4,MAX_BODY=17000,SNAP_MS=30000,STOP_MS=450,MAX_BUF=2500;
 const LS=localStorage,base=()=>typeof afgSyncBase==="function"?afgSyncBase():"";
 const on=()=>!!base()&&!(window.afgOff&&window.afgOff("track"));
 const jget=(k,d)=>{try{return JSON.parse(LS.getItem(k)||"null")||d}catch(e){return d}},jset=(k,v)=>{try{LS.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -50,7 +50,7 @@ function emit(ev,cols,o){
     if(buf.length>MAX_BUF)buf.splice(0,buf.length-MAX_BUF);
     if(!dirty){dirty=true;setTimeout(persist,4000)}
     if(buf.length>=BATCH_LINES)seal()}catch(e){}}
-function maybeSeal(hidden){const n=buf.length;if(!n)return;const age=Date.now()-bufT;if(n>=BATCH_LINES||age>=MAX_AGE||(hidden&&(n>=SEAL_HIDDEN_MIN||age>=5*6e4)))seal()}
+function maybeSeal(hidden){const n=buf.length;if(!n)return;const age=Date.now()-bufT;if(n>=BATCH_LINES||age>=MAX_AGE||(hidden&&(n>=SEAL_HIDDEN_MIN||age>=6e4)))seal()}
 function seal(){if(!buf.length)return;const l=buf,w=Math.floor((bufT||Date.now())/WIN)*WIN;buf=[];bufT=0;persist();ship(l,w)}
 async function pack(s){const by=new TextEncoder().encode(s);let z=0,out=by;
   try{if(window.CompressionStream){const cs=new CompressionStream("gzip"),w=cs.writable.getWriter();w.write(by);w.close();out=new Uint8Array(await new Response(cs.readable).arrayBuffer());z=1}}catch(e){out=by;z=0}
