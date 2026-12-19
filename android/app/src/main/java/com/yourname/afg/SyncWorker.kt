@@ -38,7 +38,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
     }
 
     private fun pullAnnouncements(ctx: Context, api: String) {
-        val raw = Net.get("$api/announcements")
+        val raw = Net.postJson(api, "{\"action\":\"announcements\"}", SyncStore.token(ctx))
         val arr: JSONArray = if (raw.trimStart().startsWith("[")) JSONArray(raw)
                              else JSONObject(raw).optJSONArray("items") ?: JSONArray()
         SyncStore.setAnnouncementsJson(ctx, arr.toString())

@@ -28,7 +28,7 @@ class AfgNativePlugin : Plugin() {
         call.resolve()
     }
 
-    /** { api:String } -> Worker address; starts the background checks */
+    /** { api:String, token:String } -> server address + login token; starts the background checks */
     @PluginMethod
     fun configure(call: PluginCall) {
         val api = (call.getString("api", "") ?: "").trim().trimEnd('/')
@@ -38,6 +38,7 @@ class AfgNativePlugin : Plugin() {
             return
         }
         SyncStore.setApi(context, api)
+        SyncStore.setToken(context, call.getString("token", "") ?: "")
         SyncScheduler.schedule(context)
         SyncScheduler.now(context)
         call.resolve()

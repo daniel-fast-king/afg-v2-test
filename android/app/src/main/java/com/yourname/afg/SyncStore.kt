@@ -8,9 +8,13 @@ import org.json.JSONObject
 object SyncStore {
     private fun p(c: Context) = c.applicationContext.getSharedPreferences("afg_native", Context.MODE_PRIVATE)
 
-    // ---- Worker address (set from config.js -> AFG_SYNC_API by native.js) ----
+    // ---- Server address (set from config.js -> AFG_SYNC_API by native.js) ----
     fun api(c: Context): String = p(c).getString("api", "") ?: ""
     fun setApi(c: Context, v: String) = p(c).edit().putString("api", v.trim().trimEnd('/')).apply()
+
+    // ---- login token: the server only accepts uploads that carry it (set by native.js after login, cleared at logout) ----
+    fun token(c: Context): String = p(c).getString("tok", "") ?: ""
+    fun setToken(c: Context, v: String) = p(c).edit().putString("tok", v.trim()).apply()
 
     // ---- last theme, so the status bar is right the instant the app opens (before the web page loads) ----
     fun isDark(c: Context): Boolean = p(c).getBoolean("dark", true)
