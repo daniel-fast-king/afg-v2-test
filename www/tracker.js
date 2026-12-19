@@ -3,10 +3,10 @@
    Line = columns joined by "|", each column "<n>.<slot>:<slot>:..." (n = x1..x13 of the code book). "-" = not applicable, trailing "-" is cut.
    Never sends text the student typed (AI chat, search): only codes, ids, counts and lengths.
    A batch (BATCH_LINES lines, or what is left when the app goes to the background) is gzipped and sent through afgUpload("/events", ...).
-   Needs AFG_SYNC_API in config.js. The "track" switch on /control stops it for everyone. */
+   Needs AFG_SYNC_API in config.js (Supabase). Each batch has its own number, waits on the phone until the server confirms, and the server ignores a repeat. */
 (()=>{
 const CB=window.AFG_CODEBOOK;if(!CB||typeof S==="undefined")return;
-const BATCH_LINES=300,SEAL_HIDDEN_MIN=60,MAX_AGE=6*36e5,MAX_BODY=17000,SNAP_MS=30000,STOP_MS=450,MAX_BUF=2500;
+const BATCH_LINES=300,SEAL_HIDDEN_MIN=20,MAX_AGE=15*6e4,WIN=15*6e4,MAX_BODY=17000,SNAP_MS=30000,STOP_MS=450,MAX_BUF=2500;
 const LS=localStorage,base=()=>typeof afgSyncBase==="function"?afgSyncBase():"";
 const on=()=>!!base()&&!(window.afgOff&&window.afgOff("track"));
 const jget=(k,d)=>{try{return JSON.parse(LS.getItem(k)||"null")||d}catch(e){return d}},jset=(k,v)=>{try{LS.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -29,7 +29,7 @@ function seg(n,o){if(!o)return"";const c=COL[n],a=c.names.map((nm,i)=>enc(c.type
 const F=v=>v?1:undefined;
 
 /* ---- session ---- */
-const uid=()=>{try{let u=LS.getItem("afg_uid");if(!u){u="d"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);LS.setItem("afg_uid",u)}return u}catch(e){return"anon"}};
+const uid=()=>typeof afgDevice==="function"?afgDevice():(LS.getItem("afg_uid")||"anon0000");
 const SID=Math.random().toString(36).slice(2,6);
 let NO=0,T0=Date.now(),LAST=T0,PSCR="",SCRNOW="",TABFLAG=false,tapsOn=0;
 const CNT=jget("afg_tk_cnt",{p:0,n:0,s:0,sn:0,pl:0,docs:{}});const cntSave=()=>jset("afg_tk_cnt",CNT);
@@ -50,18 +50,18 @@ function emit(ev,cols,o){
     if(buf.length>MAX_BUF)buf.splice(0,buf.length-MAX_BUF);
     if(!dirty){dirty=true;setTimeout(persist,4000)}
     if(buf.length>=BATCH_LINES)seal()}catch(e){}}
-function maybeSeal(hidden){const n=buf.length;if(!n)return;const age=Date.now()-bufT;if(n>=BATCH_LINES||age>=MAX_AGE||(hidden&&(n>=SEAL_HIDDEN_MIN||age>=20*6e4)))seal()}
-function seal(){if(!buf.length)return;const l=buf;buf=[];bufT=0;persist();ship(l)}
+function maybeSeal(hidden){const n=buf.length;if(!n)return;const age=Date.now()-bufT;if(n>=BATCH_LINES||age>=MAX_AGE||(hidden&&(n>=SEAL_HIDDEN_MIN||age>=5*6e4)))seal()}
+function seal(){if(!buf.length)return;const l=buf,w=Math.floor((bufT||Date.now())/WIN)*WIN;buf=[];bufT=0;persist();ship(l,w)}
 async function pack(s){const by=new TextEncoder().encode(s);let z=0,out=by;
   try{if(window.CompressionStream){const cs=new CompressionStream("gzip"),w=cs.writable.getWriter();w.write(by);w.close();out=new Uint8Array(await new Response(cs.readable).arrayBuffer());z=1}}catch(e){out=by;z=0}
   let bin="";for(let i=0;i<out.length;i+=8192)bin+=String.fromCharCode.apply(null,out.subarray(i,i+8192));return{z,b:btoa(bin)}}
-async function ship(lines){
+async function ship(lines,w){
   try{const z=await pack(lines.join("\n"));
-    if(z.b.length>MAX_BODY&&lines.length>1){const h=lines.length>>1;await ship(lines.slice(0,h));await ship(lines.slice(h));return}
-    const n=(+LS.getItem("afg_tk_n")||0)+1;try{LS.setItem("afg_tk_n",String(n))}catch(e){}
-    const body={v:1,d:uid(),n,c:lines.length,z:z.z,a:String(CB.app_version||""),b:z.b},ph=LS.getItem("afg_phone");if(ph)body.ph=ph;
+    if(z.b.length>MAX_BODY&&lines.length>1){const h=lines.length>>1;await ship(lines.slice(0,h),w);await ship(lines.slice(h),w);return}
+    const n=Math.max((+LS.getItem("afg_tk_n")||0)+1,Math.floor(Date.now()/1000)); /* unique even if the phone data was cleared */try{LS.setItem("afg_tk_n",String(n))}catch(e){}
+    const body={action:"batch",d:uid(),n,z:z.z,b:z.b,w:w||Math.floor(Date.now()/WIN)*WIN,q:Math.max(0,Math.floor(+S.coins||0)),a:String(CB.app_version||"").slice(0,12)};
     const ok=typeof afgUpload==="function"?await afgUpload("/events",body):false;
-    if(!ok){const q=jget("afg_tk_out",[]);q.push(body);while(q.length>20)q.shift();jset("afg_tk_out",q)}}catch(e){}}
+    if(!ok){const q=jget("afg_tk_out",[]);q.push(body);while(q.length>60)q.shift();jset("afg_tk_out",q)}}catch(e){}}
 async function retryOut(){try{const q=jget("afg_tk_out",[]);if(!q.length||!on())return;const keep=[];for(const b of q){const ok=typeof afgUpload==="function"?await afgUpload("/events",b):false;if(!ok)keep.push(b)}jset("afg_tk_out",keep)}catch(e){}}
 
 /* ---- device (x12) and state (x13) ---- */

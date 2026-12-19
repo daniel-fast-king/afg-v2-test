@@ -11,15 +11,11 @@ function imgWarm(){for(let i=0;i<arguments.length;i++){const u=IMG[arguments[i]]
    FREE_AI      : free Ask AI messages per day. */
 const AFG_API="";
 
-/* ---- announcements + background sync (Cloudflare Worker) ----
-   AFG_SYNC_API : PUT YOUR WORKER URL HERE, e.g. "https://afg-api.yourname.workers.dev"  (no trailing slash).
-                  It is only the public address of your Worker. NEVER put a Cloudflare API token or key in the app:
-                  anyone can unpack an APK. Secrets live inside the Worker (see cloudflare/README.md).
-                  Empty = announcements stay the built-in list and nothing syncs in the background.
-   Leave AFG_API alone until the full backend (subscription, AI, media) exists: setting it switches those screens to server mode. */
-AFG_SYNC_API="https://afgapp.danielgebrehiwet2005.workers.dev";
-/* AFG_PUBKEY: the PUBLIC key made by tools/keys.js (safe to put here). Only scripts signed with your private key will ever run. Empty = remote scripts never run. */
-const AFG_PUBKEY="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAElhPqMlDGbmrKJtLf/p1myUl7XIQabBv3TnJlu2pGgawQ95k7CUScfEqoPQGd0EIq8dNkSVtzOQagsrS0htSy1A==";
+/* ---- server (Supabase) ----
+   AFG_SYNC_API : the ONE public address of your Supabase function "telegram-bot". Login, uploads, announcements and the session check
+                  all go to it (each call says what it wants with {action:"..."}). It is only a public address: no key lives in the app.
+                  Never put a service role key, GitHub token or bot token in the app: anyone can unpack an APK. */
+const AFG_SYNC_API="https://npejzkvheekackuzglxv.supabase.co/functions/v1/telegram-bot";
 const TG_BUY_READY=false;
 const FREE_AI=15;
 

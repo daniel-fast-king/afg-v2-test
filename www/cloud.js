@@ -1,5 +1,5 @@
 "use strict";
-/* ---------- cloud.js · files that live on your Cloudflare server and are downloaded into a PRIVATE vault inside the app ----------
+/* ---------- cloud.js · files that lived on the old Cloudflare server (OFF now: no server list, so only files inside the app open) and are downloaded into a PRIVATE vault inside the app ----------
    - The server lists what exists (GET /catalog). A file you have not uploaded yet shows "Not available yet" and cannot be tapped.
    - Once it exists, the student taps it: it downloads, is ENCRYPTED (AES-GCM, key that cannot be exported) and stored inside the app's own
      private storage. It is never written to Downloads / Documents / Gallery, so no file manager can see it, and it is not part of the APK,
@@ -7,7 +7,7 @@
    Name matching ignores capital letters, spaces, _ and -  (see files.js). Server address = AFG_SYNC_API in config.js. */
 (()=>{
 const DB="afg_vault_v1",CH=1<<20,CAT_KEY="afg_catalog_v1";
-const base=()=>typeof afgSyncBase==="function"?afgSyncBase():"";
+const base=()=>""; /* Cloudflare is gone: no file server. To bring downloads back later, point this at a Supabase Storage address. */
 const nk=s=>String(s).toLowerCase().replace(/\.[a-z0-9]{2,5}$/,"").replace(/[^a-z0-9]+/g,"");
 const KOF={pdf:"pdf",docx:"doc",pptx:"ppt"};
 const extOf=n=>String(n).split(".").pop().toLowerCase();
@@ -39,7 +39,7 @@ async function refresh(){
  try{const r=await fetch(b+"/catalog",{cache:"no-store"});if(!r.ok)return;const j=await r.json();
   if(j&&Array.isArray(j.items)){CAT=j.items.filter(x=>x&&typeof x.k==="string").map(x=>({k:x.k,s:+x.s||0}));try{localStorage.setItem(CAT_KEY,JSON.stringify(CAT))}catch(e){}
    try{const n=cur().name;if(n==="libsub"||n==="library"||n==="exams")render()}catch(e){}}}catch(e){}}
-try{const c=JSON.parse(localStorage.getItem(CAT_KEY)||"null");if(Array.isArray(c))CAT=c}catch(e){}
+try{localStorage.removeItem(CAT_KEY)}catch(e){}
 
 /* encrypt + keep */
 async function download(item,label){

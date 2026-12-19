@@ -33,8 +33,17 @@ const H={
  nav:v=>{if(S.ui.drawer)closeDrawer(true);if(v==="test"){H.test();return}if(v==="share"){const d={title:"AFG · Arbaminch Freshman Guide",text:"Past exams, notes, slides and practice tests for Arba Minch freshmen.",url:location.href};if(navigator.share)navigator.share(d).catch(()=>{});else{try{navigator.clipboard&&navigator.clipboard.writeText(location.href).catch(()=>{})}catch(_){}toast("Link copied","ok")}renderLayer();return}if(["me","settings","weak"].includes(v))tab(v);else navRoot(v)},
  wnext:()=>{const p=cur().params;if((p.i||0)>=4)H.wskip();else wGo((p.i||0)+1)},wbar:v=>wGo(+v),dockt:()=>{S.ui.dock=!S.ui.dock;chromeRender()},wskip:()=>{S.onboarded=true;save();NAVDIR="up";S.stack=[{name:S.authed?"home":"login",params:{}}];render(true)},
  pwtoggle:()=>{const p=cur().params;p.phone=$("#ph").value;p.pw=$("#pw").value;p.show=!p.show;render()},
- /* login: still the demo check (any 9-digit phone + 6-character password). Real login arrives with the backend; 999999999 shows the "another device" popup */
- login:async()=>{const p=cur().params;p.phone=$("#ph").value;p.pw=$("#pw").value;p.rem=$("#rem").checked;if(!navigator.onLine){netNeed("log in");return}p.busy=true;p.err="";render();await new Promise(r=>setTimeout(r,350));p.busy=false;const n=p.phone.replace(/^0+/,"").replace(/\D/g,"");if(n==="999999999"){render();S.ui.modal={type:"tg",v:"device"};renderLayer();return}if(!/^\d{9}$/.test(n)||p.pw.length<6){p.err="Phone or password is wrong";render();return}S.authed=true;try{localStorage.setItem("afg_uid",n)}catch(e){}save();NAVDIR="up";S.stack=[{name:"home"}];render(true);toast(`Welcome back, ${PROFILE.nickname}`,"ok")},
+ /* login: real login against Supabase (phone + password). A wrong password, a lock, a block or "another device" each show their own message */
+ login:async()=>{const p=cur().params;p.phone=$("#ph").value;p.pw=$("#pw").value;p.rem=$("#rem").checked;if(!navigator.onLine){netNeed("log in");return}
+  let n=p.phone.replace(/\D/g,"");if(/^251\d{9}$/.test(n))n=n.slice(3);n=n.replace(/^0+/,"");
+  if(!/^\d{9}$/.test(n)||!p.pw){p.err="Phone or password is wrong";render();return}
+  p.busy=true;p.err="";render();
+  let r;try{r=await afgLogin("0"+n,p.pw)}catch(e){r=null}
+  p.busy=false;
+  if(!r){p.err="Can't reach the server. Check your internet and try again.";render();return}
+  if(!r.ok){if(r.err==="other_device"){render();S.ui.modal={type:"tg",v:"device"};renderLayer();return}
+   p.err=r.err==="locked"?`Too many tries. Try again in ${r.minutes||15} min.`:r.err==="blocked"?"This account is blocked. Contact support.":(r.err==="wrong"||r.err==="bad_input")?"Phone or password is wrong":"Something went wrong. Try again.";render();return}
+  S.authed=true;save();NAVDIR="up";S.stack=[{name:"home"}];render(true);toast(`Welcome back, ${PROFILE.nickname}`,"ok")},
  tg:v=>{S.ui.modal={type:"tg",v};renderLayer()},closemodal:()=>{S.ui.modal=null;renderLayer()},
  tip:()=>{tipI=(tipI+1)%TIPS.length;const el=$("#tipt");if(el)el.textContent=TIPS[tipI]},
  cal:()=>{S.ui.modal={type:"cal"};renderLayer()},
@@ -81,7 +90,7 @@ const H={
  theme:v=>{S.theme=v;save();render()},goal:v=>{S.goal=+v;save();render()},size:v=>{S.size=v;save();render()},
  replay:()=>{ORIGIN=null;NAVDIR="up";S.stack=[{name:"welcome",params:{i:0}}];render(true)},
  clearcache:()=>{S.downloads={};save();render();toast("Saved files cleared","ok")},
- logout:()=>{S.authed=false;save();ORIGIN=null;NAVDIR="up";S.stack=[{name:"login",params:{}}];render(true)},
+ logout:()=>{try{afgLogout()}catch(e){}S.authed=false;save();ORIGIN=null;NAVDIR="up";S.stack=[{name:"login",params:{}}];render(true)},
  claim:(v,el)=>{const n=+el.dataset.n;const fin=()=>{S.claimed[v]=true;addCoins(n,v==="email"?"Verified email":v==="tg"?"Joined Telegram":"Followed Instagram");render();toast(`+${n} QuantSpark claimed`,"ok")};
   if(v==="email"){S.ui.modal={type:"generic",icon:"send",title:"Verify email",body:"Complete verification in Telegram to earn +30 QuantSpark.",cta:"Open Telegram",href:`https://t.me/${BOT}?start=email`};fin();renderLayer()}else if(v==="tg"){window.open("https://t.me/"+BOT,"_blank","noopener");fin()}else{window.open(AFG_LINKS.instagram[0].url,"_blank","noopener");fin()}},
  readann:v=>{S.readAnn[v]=true;save();render()},
