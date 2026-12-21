@@ -62,7 +62,7 @@ V.shortch=p=>{
 V.shortnote=p=>{
   const s=SN_SUBJECTS[p.si||0],n=p.n||1,key=snKey(s,n),note=window.SHORT_NOTES[key];
   /* pages are measured inside the frame from the real content height (a short section can share a page, a long one can take several); it reports "PAGE k / total" back */
-  const tot=p._tot||0;const pg=Math.max(1,Math.min(tot||9999,p._pg||p.page||1));p._pg=pg;
+  const tot=p._tot||0;const pg=Math.max(1,Math.min(tot||9999,p._pg||(p.page>1?p.page:+localStorage.getItem("afg_snpos:"+key))||p.page||1));p._pg=pg;
   const on=snIsBm(key,pg);
   const head=`<div class="top"><div class="tl"><button class="rb" data-a="back" aria-label="Back">${I("back",18)}</button><button class="rb" data-a="drawer" aria-label="Menu">${I("menu",18)}</button></div><div class="f1"><b style="font-size:.85rem">${esc(s.name)} · Chapter ${n}</b><p class="mut" id="snpg" style="font-size:.6rem;font-weight:600">PAGE ${pg} / ${tot||"…"}</p></div><button class="rb" id="snbm" data-a="snbm" aria-label="Bookmark this page" style="${on?"background:var(--a);color:var(--a-fg)":""}">${I("bookmark",16)}</button></div>`;
   return `<div class="scr shn">${head}<iframe id="shf" class="shf" title="${esc(s.name)} chapter ${n}" sandbox="allow-scripts"></iframe></div>`;
@@ -81,7 +81,7 @@ window.addEventListener("message",e=>{
   const f=$("#shf");if(!f||e.source!==f.contentWindow)return;
   const d=e.data;if(!d||typeof d.snpg!=="number")return;
   const c=cur();if(c.name!=="shortnote")return;
-  c.params._pg=d.snpg;if(d.total)c.params._tot=d.total;snUpdate();
+  c.params._pg=d.snpg;try{localStorage.setItem("afg_snpos:"+snKey(SN_SUBJECTS[c.params.si||0],c.params.n||1),d.snpg)}catch(_){}if(d.total)c.params._tot=d.total;snUpdate();
 });
 
 /* what runs inside the frame: pure white (light) / pure black (dark) page, NO system scrollbar anywhere (the app draws its own: lime in light, gold in dark).

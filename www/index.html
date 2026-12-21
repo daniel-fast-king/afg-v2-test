@@ -35,9 +35,8 @@ html{background:#000000;color-scheme:dark}
 html[data-theme="light"]{background:#F3F3F0;color-scheme:light}
 html,body{margin:0;height:100%}
 #splash{position:fixed;inset:0;z-index:9999;background:#000000;color:#fff;transition:opacity .2s ease-out;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-html[data-theme="light"] #splash{background:#F3F3F0;color:#111}
 #splash.x{opacity:0;pointer-events:none}
-#splash .sl{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;object-fit:contain}
+#splash .sl{position:absolute;left:50%;top:50%;width:144px;height:158px;margin:-79px 0 0 -72px;object-fit:contain}
 #splash .st{position:absolute;left:0;right:0;bottom:calc(36px + env(safe-area-inset-bottom,0px));text-align:center;line-height:1.25}
 #splash .st small{display:block;font-size:.78rem;font-weight:500;letter-spacing:.04em;opacity:.6}
 #splash .st b{display:block;font-size:1.05rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
@@ -66,7 +65,6 @@ html[data-theme="light"] #splash{background:#F3F3F0;color:#111}
 
 <div id="splash" role="status" aria-live="polite">
   <img class="sl" src="logo.png" alt="" onerror="this.style.display='none'">
-  <div class="st"><small>Arbaminch Freshman</small><b>Guide</b></div>
 </div>
 
 <!-- foundation -->
@@ -148,7 +146,7 @@ html[data-theme="light"] #splash{background:#F3F3F0;color:#111}
   var t0=Date.now();
   function done(){var sp=document.getElementById("splash"),sc=document.getElementById("screen");
     if(!sp)return true;
-    if(sc&&sc.firstElementChild){try{sessionStorage.removeItem("afg_retry")}catch(e){}var w=Math.max(0,800-(Date.now()-t0));setTimeout(function(){sp.className="x";setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},220)},w);return true}
+    if(sc&&sc.firstElementChild){try{sessionStorage.removeItem("afg_retry")}catch(e){}var w=0;setTimeout(function(){sp.className="x";setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},220)},w);return true}
     return false}
   function tick(){if(done())return;
     if(Date.now()-t0>6000){var n=0;try{n=+sessionStorage.getItem("afg_retry")||0}catch(e){}

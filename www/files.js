@@ -59,13 +59,16 @@ const num=(a)=>Math.round(a);
 async function openPdf(id,buf,name){
  await loadJS("lib/pdf.min.js");const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc="lib/pdf.worker.min.js";
  const doc=await L.getDocument({data:new Uint8Array(buf)}).promise,sizes=[];
- for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),v=pg.getViewport({scale:1});sizes.push([num(v.width),num(v.height)])}
- const d={k:"pdf",doc,txt:{},url:{},
-  async render(i,w){const pg=await doc.getPage(i+1),v1=pg.getViewport({scale:1}),sc=Math.max(.3,Math.min(4,w/v1.width)),v=pg.getViewport({scale:sc}),cv=document.createElement("canvas");
-   cv.width=Math.floor(v.width);cv.height=Math.floor(v.height);const cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);
+ {const pg=await doc.getPage(1),v=pg.getViewport({scale:1});for(let i=0;i<doc.numPages;i++)sizes.push([num(v.width),num(v.height)])}
+ const d={k:"pdf",doc,txt:{},url:{},got:new Map(),
+  async render(i,w,rot){const k=i+":"+(rot||0),old=d.got.get(k);if(old&&old.w>=w*.85){d.got.delete(k);d.got.set(k,old);return old}
+   const pg=await doc.getPage(i+1),r=(pg.rotate+(rot||0))%360,v1=pg.getViewport({scale:1,rotation:r}),v=pg.getViewport({scale:Math.max(.3,Math.min(3,w/v1.width)),rotation:r}),cv=document.createElement("canvas");
+   cv.width=Math.floor(v.width);cv.height=Math.floor(v.height);const cx=cv.getContext("2d",{alpha:false});cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);
    await pg.render({canvasContext:cx,viewport:v}).promise;
-   const u=await new Promise(r=>cv.toBlob(b=>r(b?URL.createObjectURL(b):cv.toDataURL("image/jpeg",.85)),"image/jpeg",.88));cv.width=cv.height=0;
-   if(d.url[i]&&d.url[i].indexOf("blob:")===0)setTimeout(()=>URL.revokeObjectURL(d.url[i]),1500);d.url[i]=u;return{src:u}},
+   const u=await new Promise(z=>cv.toBlob(b=>z(b?URL.createObjectURL(b):cv.toDataURL("image/jpeg",.8)),"image/jpeg",.8));cv.width=cv.height=0;
+   const out={src:u,w,ar:v1.width/v1.height};d.got.set(k,out);
+   if(d.got.size>12){const f=d.got.keys().next().value,x=d.got.get(f);d.got.delete(f);if(!document.querySelector('img[src="'+x.src+'"]'))URL.revokeObjectURL(x.src)}
+   return out},
   async text(i){if(d.txt[i]!=null)return d.txt[i];const pg=await doc.getPage(i+1),t=await pg.getTextContent();return d.txt[i]=t.items.map(x=>x.str).join(" ")},
   async search(q){const lq=q.toLowerCase(),out=[];for(let i=0;i<doc.numPages;i++){const t=await d.text(i),k=t.toLowerCase().indexOf(lq);if(k>=0)out.push({index:i,snippet:t.slice(Math.max(0,k-40),k+90),label:"Page "+(i+1)})}return out}};
  D[id]=d;
@@ -161,17 +164,19 @@ async function openPpt(id,buf,name){
    [...nd.getElementsByTagName("p:sp")].forEach(s=>{const ph=first(s,"p:ph");if(ph&&ph.getAttribute("type")==="body")out.push([...s.getElementsByTagName("a:p")].map(p=>[...p.getElementsByTagName("a:t")].map(t=>t.textContent).join("")).join("\n"))});return out.join("\n")}};
  return{type:"pptx",count:slides.length,sizes:slides.map(()=>[num(cx/U),num(cy/U)]),info:{Type:"PowerPoint presentation",Slides:String(slides.length),File:name,Stored:"In the app folder"},outline:[]}}
 /* ---------- the engine the readers talk to (see bridge.js) ---------- */
+const KEEP=new Map();
 window.AFGReaderEngine={
  why:null,
  async open(id,p){
   delete D[id];this.why=null;
+  const key=id+"|"+(p.file||""),kept=KEEP.get(key);if(kept){D[id]=kept.d;return kept.res}
   const kinds=p.kinds||(p.kind==="slides"?["ppt"]:["pdf","doc"]),names=p.file?[].concat(p.file):[id,p.title,(p.title||"").split(" · ")[0]];
   let hit=null;try{hit=await find(names,kinds,true)}catch(e){}
   const E=this;
-  if(hit){try{return hit.kind==="pdf"?await openPdf(id,hit.buf,hit.name):hit.kind==="doc"?await openDoc(id,hit.buf,hit.name):await openPpt(id,hit.buf,hit.name)}catch(e){try{console.error(e)}catch(_){}delete D[id];E.why={type:"broken",file:hit.name,err:String(e&&e.message||e).slice(0,160)};if(p.file)return null}}
+  if(hit){try{if(hit.kind==="pdf"){const res=await openPdf(id,hit.buf,hit.name);KEEP.set(key,{d:D[id],res});if(KEEP.size>2){const f=KEEP.keys().next().value;KEEP.get(f).d.doc.destroy();KEEP.delete(f)}return res}return hit.kind==="doc"?await openDoc(id,hit.buf,hit.name):await openPpt(id,hit.buf,hit.name)}catch(e){try{console.error(e)}catch(_){}delete D[id];E.why={type:"broken",file:hit.name,err:String(e&&e.message||e).slice(0,160)};if(p.file)return null}}
   if(p.file){if(!E.why)E.why={type:"missing",names:[].concat(p.file).map(x=>String(x).split("/").pop()),dir:String([].concat(p.file)[0]||"").replace(/[^/]*$/,"")};return null}
   return AFG_MOCK.open(id,p)},
- render(id,i,w){const d=D[id];return d?d.render(i,w):AFG_MOCK.render(id,i,w)},
+ render(id,i,w,rot){const d=D[id];return d?d.render(i,w,rot):AFG_MOCK.render(id,i,w)},
  search(id,q){const d=D[id];return d?d.search(q):AFG_MOCK.search(id,q)},
  notes(id,i){const d=D[id];return d&&d.notes?d.notes(i):AFG_MOCK.notes(id,i)}
 };

@@ -24,8 +24,13 @@ async function pvMount(p){
  inn.innerHTML=s.sizes.map((z,i)=>`<section class="rd-pg" data-i="${i}" aria-label="Page ${i+1}" style="aspect-ratio:${z[0]}/${z[1]};--ar:${(z[1]/z[0]*100).toFixed(3)}%"><div class="rd-bd"></div><span class="rd-no">${i+1}</span></section>`).join("");
  const pages=[...inn.children];
  /* draw a page when it is near the screen, and draw it again sharper after zooming in */
- const draw=async i=>{const pg=pages[i],w=Math.round(pg.clientWidth*Math.min(window.devicePixelRatio||1,2.5));if(+pg.dataset.rw>=w*.85)return;pg.dataset.rw=w;try{RD.fill(pg.firstElementChild,await ENG().render(s.id,i,w));pg.classList.add("ok")}catch(e){pg.classList.add("bad")}};
- const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)draw(+e.target.dataset.i)}),{root:sc,rootMargin:"1400px 0px"});
+ const want=new Set();let busy=false,rot=0;
+ const pump=async()=>{if(busy)return;busy=true;
+  while(want.size&&RD.st===s){const i=[...want].sort((a,b)=>Math.abs(a+1-s.cur)-Math.abs(b+1-s.cur))[0];want.delete(i);
+   const pg=pages[i],w=Math.round(pg.clientWidth*Math.min(window.devicePixelRatio||1,1.5)),tag=rot+":"+w;if(pg.dataset.tag===tag)continue;
+   try{const res=await ENG().render(s.id,i,w,rot);RD.fill(pg.firstElementChild,res);if(res&&res.ar)pg.style.aspectRatio=res.ar;pg.dataset.tag=tag;pg.classList.add("ok")}catch(e){pg.classList.add("bad")}}
+  busy=false};
+ const io=new IntersectionObserver(es=>{es.forEach(e=>{const i=+e.target.dataset.i;if(e.isIntersecting)want.add(i);else want.delete(i)});pump()},{root:sc,rootMargin:"700px 700px"});
  const watch=()=>{io.disconnect();pages.forEach(x=>io.observe(x))};watch();
  const topPad=()=>74;
  const pos=i=>inn.offsetTop+pages[i].offsetTop;
@@ -39,6 +44,14 @@ async function pvMount(p){
  s.fit=k=>{const sz=s.sizes[s.cur-1]||[595,842],w1=sc.clientWidth-20,h1=w1*sz[1]/sz[0];const z=k==="s"?Math.max(.45,Math.min(1,(sc.clientHeight-130)/h1)):1;s.setZoom(z);sc.scrollLeft=0;requestAnimationFrame(()=>s.goPage(s.cur,false))};
  s.find=()=>RD.srch({ph:"Search this PDF",q:s.q,items:q=>Promise.resolve(ENG().search(s.id,q)).then(a=>(a||[]).map(x=>({id:x.index,text:x.snippet,label:x.label||"Page "+(x.index+1)}))),onQuery:q=>{s.q=q}});
  s.pickHit=i=>{s.goPage(i+1,true);const pg=pages[i];pg.classList.remove("fl");void pg.offsetWidth;pg.classList.add("fl")};
+/* rotate: the page turns sideways and fills the long side of the screen; the buttons stay as they are */
+ const rb=document.createElement("button");rb.textContent="⟳";rb.setAttribute("aria-label","Rotate page");
+ rb.style.cssText="position:absolute;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;border:0;background:rgba(30,30,30,.85);color:#fff;font-size:24px;z-index:20";
+ rb.onclick=e=>{e.stopPropagation();const n=s.cur;rot=rot?0:90;
+  pages.forEach((x,i)=>{const z=s.sizes[i];x.style.aspectRatio=rot?z[1]+"/"+z[0]:z[0]+"/"+z[1];x.firstElementChild.innerHTML="";delete x.dataset.tag;x.classList.remove("ok")});
+  const z=s.sizes[n-1];s.setZoom(rot?Math.min(4,(sc.clientHeight-20)*(z[1]/z[0])/(sc.clientWidth-20)):1);
+  requestAnimationFrame(()=>{s.goPage(n,false);if(rot){sc.scrollTop=pos(n-1);sc.scrollLeft=sc.scrollWidth}watch()})};
+ r.appendChild(rb);
  s.onTap=e=>RD.tapBars(e);
  Object.assign(RD.acts,{fit(a){s.fit(a[0])},ol(a){RD.sheetClose();s.goPage(+a[0]+1,true)}});
  requestAnimationFrame(()=>{s.goPage(s.cur,false);track()});
