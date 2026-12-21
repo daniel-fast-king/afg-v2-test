@@ -41,7 +41,17 @@ async function pvPicMount(p){
  const imgs=[...tr.querySelectorAll(".pv-pg")],N=imgs.length,s={i:0,z:1,x:0,y:0,dx:0};
  let zt=0;const chip=t=>{zc.textContent=t;zc.classList.add("on");clearTimeout(zt);zt=setTimeout(()=>zc.classList.remove("on"),1100)};
  const W=()=>sc.clientWidth||window.innerWidth;
- const place=an=>{tr.classList.toggle("an",!!an);tr.style.transform="translate3d("+(-s.i*W()+s.dx)+"px,0,0)"};
+ let cur=0,raf=0,vel=0,hist=[];
+ const draw=v=>{cur=v;tr.style.transform="translate3d("+v+"px,0,0)"};
+ const stop=()=>{cancelAnimationFrame(raf);raf=0};
+ /* place(false): follow the finger. place(true): spring to the page, keeping the finger's speed */
+ const place=an=>{stop();const to=-s.i*W();if(!an){draw(to+s.dx);return}
+  let v=vel,last=performance.now();vel=0;
+  const step=now=>{let dt=Math.min(32,now-last);last=now;
+   while(dt>0){const h=Math.min(4,dt);dt-=h;v+=(-0.00032*(cur-to)-0.036*v)*h;cur+=v*h}
+   if(Math.abs(cur-to)<.5&&Math.abs(v)<.02){draw(to);raf=0;return}
+   draw(cur);raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step)};
  const setN=()=>{n.textContent=(s.i+1)+"/"+N;bl.classList.toggle("off",s.i===0);br.classList.toggle("off",s.i===N-1)};
  const applyZ=()=>{imgs[s.i].style.transform=s.z===1&&!s.x&&!s.y?"":"translate("+s.x+"px,"+s.y+"px) scale("+s.z+")"};
  const clampPan=()=>{const im=imgs[s.i],mx=Math.max(0,(im.clientWidth*s.z-sc.clientWidth)/2),my=Math.max(0,(im.clientHeight*s.z-sc.clientHeight)/2);s.x=Math.max(-mx,Math.min(mx,s.x));s.y=Math.max(-my,Math.min(my,s.y))};
@@ -59,23 +69,24 @@ async function pvPicMount(p){
  sc.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;try{sc.setPointerCapture(e.pointerId)}catch(_){}
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2){g2={d:dist()||1,z:s.z};g1=null;pinched=true;s.dx=0;place(false)}
-  else if(pts.size===1){pinched=false;g1={x:e.clientX,y:e.clientY,t:performance.now(),sx:s.x,sy:s.y,moved:false}}});
+  else if(pts.size===1){pinched=false;stop();vel=0;s.dx=cur+s.i*W();hist=[{x:e.clientX,t:e.timeStamp}];g1={bx:s.dx,x:e.clientX,y:e.clientY,t:performance.now(),sx:s.x,sy:s.y,moved:false}}});
  sc.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2&&g2){s.z=Math.max(1,Math.min(5,g2.z*dist()/g2.d));clampPan();applyZ();chip(Math.round(s.z*100)+"%");return}
   if(!g1||pts.size!==1)return;
   const dx=e.clientX-g1.x,dy=e.clientY-g1.y;if(!g1.moved&&Math.hypot(dx,dy)>8)g1.moved=true;if(!g1.moved)return;
   if(s.z>1.02){s.x=g1.sx+dx;s.y=g1.sy+dy;clampPan();applyZ()}
-  else{const edge=(s.i===0&&dx>0)||(s.i===N-1&&dx<0);s.dx=edge?dx/3:dx;place(false)}});
+  else{const edge=(s.i===0&&dx>0)||(s.i===N-1&&dx<0);const raw=g1.bx+dx;s.dx=edge?raw/3:raw;hist.push({x:e.clientX,t:e.timeStamp});while(hist.length>2&&e.timeStamp-hist[0].t>90)hist.shift();place(false)}});
  const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
   if(g2){if(pts.size<2){g2=null;if(s.z<1.04){resetZ()}else{clampPan();applyZ()}}return}
   if(!g1)return;const m=g1;g1=null;
   if(pinched)return;
-  if(m.moved){if(s.z>1.02)return;const dt=Math.max(1,performance.now()-m.t),v=s.dx/dt;let k=s.i;
-   if((s.dx<-W()*.18||v<-.45)&&s.i<N-1)k=s.i+1;else if((s.dx>W()*.18||v>.45)&&s.i>0)k=s.i-1;go(k,true);return}
+  if(m.moved){if(s.z>1.02)return;const h0=hist[0],v=e.timeStamp-hist[hist.length-1].t>80?0:(e.clientX-h0.x)/Math.max(1,e.timeStamp-h0.t);let k=s.i;vel=v;
+   if((v<-.3||(s.dx<-W()*.5&&v<.3))&&s.i<N-1)k=s.i+1;else if((v>.3||(s.dx>W()*.5&&v>-.3))&&s.i>0)k=s.i-1;go(k,true);return}
   const now=Date.now();
   if(now-lt<320&&Math.abs(e.clientX-lx)<30&&Math.abs(e.clientY-ly)<30){lt=0;
    if(s.z>1.02)resetZ();else{const r=sc.getBoundingClientRect();s.z=2.5;s.x=(1-s.z)*(e.clientX-(r.left+r.width/2));s.y=(1-s.z)*(e.clientY-(r.top+r.height/2));clampPan();applyZ();chip("250%")}}
-  else{lt=now;lx=e.clientX;ly=e.clientY}};
+  else{lt=now;lx=e.clientX;ly=e.clientY}
+  if(s.dx)go(s.i,true)};
  sc.addEventListener("pointerup",up);sc.addEventListener("pointercancel",e=>{up(e);if(!g2&&!g1&&s.dx){go(s.i,true)}});
  sc.addEventListener("wheel",e=>{e.preventDefault();if(e.ctrlKey){s.z=Math.max(1,Math.min(5,s.z*Math.exp(-e.deltaY*.01)));if(s.z<1.04)resetZ();else{clampPan();applyZ()}chip(Math.round(s.z*100)+"%")}
   else if(s.z<=1.02){if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){if(e.deltaX>20)go(s.i+1,true);else if(e.deltaX<-20)go(s.i-1,true)}}},{passive:false});

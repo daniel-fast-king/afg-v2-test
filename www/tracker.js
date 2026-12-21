@@ -122,7 +122,11 @@ function tap(e,d,dur){
   lastTap={t:now,x:e.clientX,y:e.clientY};TAPS.push([now,e.clientX,e.clientY]);while(TAPS.length&&now-TAPS[0][0]>1000)TAPS.shift();
   const near=TAPS.filter(t=>Math.hypot(t[1]-e.clientX,t[2]-e.clientY)<48);if(near.length>=3){ev="T4";rage=near.length;TAPS.length=0}
   tapsOn++;const missed=!a&&!(el&&el.closest&&el.closest("button,a,input,textarea,select,label,summary"));
-  emit(ev,{2:{x:e.clientX,y:e.clientY,x_pct:e.clientX/(innerWidth||1)*100,y_pct:e.clientY/(innerHeight||1)*100,press_ms:dur,finger_size:e.width>1?e.width:undefined,pressure:e.pressure&&e.pressure!==.5?e.pressure:undefined,double_tap:F(ev==="T3"),rage_taps:rage||undefined,missed_tap:F(missed),taps_on_screen:tapsOn}},
+  /* rich tap: what was on screen, where in the document, phone state and progress */
+  const rd=typeof RD!=="undefined"&&RD.st&&cur().name==="viewer"?RD.st:null,sn=cur().name==="shortnote",nl=sn&&noteLast||{};
+  let sc=el;while(sc&&!(sc.scrollHeight>sc.clientHeight+20&&sc.clientHeight>200))sc=sc.parentElement;sc=sc||document.scrollingElement;
+  const C=sc.clientHeight,H=sc.scrollHeight,ctx={doc:rd?String(rd.id||"").slice(0,12):sn?snDoc():undefined,page:rd?rd.cur:nl.snpg,total_pages:rd?rd.n:nl.total,scroll_y:sc.scrollTop,scroll_pct:sn?nl.sp:H>C?sc.scrollTop/(H-C)*100:undefined,max_scroll_pct:VISIT.max,dwell_ms:now-VISIT.lastStop,viewport_h:C,content_h:H,zoom:rd?(rd.zoom!=null?rd.zoom:rd.z):undefined};
+  emit(ev,{3:ctx,6:progCols(),13:stateCols(),2:{x:e.clientX,y:e.clientY,x_pct:e.clientX/(innerWidth||1)*100,y_pct:e.clientY/(innerHeight||1)*100,press_ms:dur,finger_size:e.width>1?e.width:undefined,pressure:e.pressure&&e.pressure!==.5?e.pressure:undefined,double_tap:F(ev==="T3"),rage_taps:rage||undefined,missed_tap:F(missed),taps_on_screen:tapsOn}},
     {target:code,tt:TT(el,a),detail:a?(a.dataset.v||a.dataset.p||""):""})}
 
 /* ---- scrolling (x3) ---- */
