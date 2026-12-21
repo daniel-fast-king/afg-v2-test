@@ -1,0 +1,21 @@
+#xp{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#000;color:#f2f2ee;font-size:16px;--g:#35c56f;--r:#ff5d5d;--a:#ffc23d}
+#xp button{font:inherit;color:inherit;border:1px solid #333;background:#141414;border-radius:12px;padding:11px 14px}
+#xp header{display:flex;align-items:center;gap:12px;padding:10px 14px}#xp header span{flex:1;font-weight:700}#xp em{font-style:normal;opacity:.6}
+#xp .xbar{height:3px;background:#222}#xp .xbar b{display:block;height:100%;background:var(--a)}
+#xp main{flex:1;overflow-y:auto;padding:18px 16px 30px;line-height:1.55}
+#xp .xq{font-size:1.12rem;font-weight:600;margin:0 0 18px}
+#xp .xopt{display:flex;gap:12px;width:100%;text-align:left;margin-bottom:10px}#xp .xopt i{font-style:normal;font-weight:800;color:var(--a)}
+#xp small{display:block;margin-top:5px;opacity:.7;font-size:.82rem}
+#xp .sel{border-color:var(--a);background:#2a2108}#xp .ok{border-color:var(--g);background:#0c2a18}#xp .bad{border-color:var(--r);background:#2e0f0f}
+#xp .xbank{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}#xp .used{opacity:.25}
+#xp .xslot{display:inline-block;min-width:140px;border:2px dashed #555;margin:6px 2px}
+#xp .xfly{display:inline-block;animation:xfly .28s cubic-bezier(.2,1.4,.4,1)!important}@keyframes xfly{from{transform:translateY(90px) scale(.6);opacity:0}}
+#xp .xwhy{margin-top:16px;padding:14px;border-left:3px solid var(--g);background:#0f0f0f;border-radius:0 12px 12px 0;animation:xdrop .22s ease-out!important}@keyframes xdrop{from{opacity:0;transform:translateY(-10px)}}
+#xp .xwhy p{margin:8px 0 0}#xp .xtip{color:var(--a)}
+#xp .xmiss{color:var(--r);border:1px dashed var(--r);border-radius:12px;padding:18px;font-weight:700}
+#xp .xin{width:100%;box-sizing:border-box;min-height:120px;margin-top:10px;padding:12px;border-radius:12px;background:#111;color:inherit;border:1px solid #333;font:inherit}
+#xp footer{display:flex;gap:10px;padding:10px 14px}#xp footer button{flex:1;font-weight:700}#xp footer button:disabled{opacity:.3}
+#xp .pri{background:var(--a);border-color:var(--a);color:#000}
+#xp .xgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}#xp h2{font-size:2.6rem;margin:0}
+#xp .xover{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;padding:24px}#xp .xover>div{margin:auto;max-height:100%;overflow:auto;background:#161616;border-radius:16px;padding:18px}
+#xp .katex-display{overflow-x:auto;overflow-y:hidden}
