@@ -1,11 +1,11 @@
 /* ---------- gold.css · flat amber for the readers (dark mode) ----------
    One flat colour, no gradients, no shadows, no highlights: nothing looks raised or 3D.
    The colour itself lives in base.css (--a). ---------- */
-html[data-theme=dark] .rd{--hl:rgba(255,184,0,.38)}
+html[data-theme=dark] .rd{--hl:rgba(var(--a-rgb),.28)}
 html[data-theme=dark] .rd-gb,
 html[data-theme=dark] .rd-seg2 button.on,
 html[data-theme=dark] .rd-chips button.on,
-html[data-theme=dark] .rd-noop{background-color:var(--a);background-image:none;color:#000;box-shadow:none;text-shadow:none}
+html[data-theme=dark] .rd-noop{background-color:var(--a);background-image:none;color:var(--a-fg);box-shadow:none;text-shadow:none}
 html[data-theme=dark] .rd-trk i,html[data-theme=dark] .ss-pr i,html[data-theme=dark] .rd-ld i{background-color:var(--a);background-image:none}
 html[data-theme=dark] .rd-rg::-webkit-slider-thumb{background-color:var(--a);background-image:none;box-shadow:none}
 html[data-theme=dark] .rd-rg::-moz-range-thumb{background-color:var(--a)}

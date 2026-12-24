@@ -56,7 +56,7 @@ function aiStop(){const p=A.pend;if(!p)return;AI_TOK++;clearTimeout(AI_TMR);if(A
 async function aiSend(text){text=(text||"").trim();if(!text||AI_BUSY||A.typing)return;
  if(aiQuota().left<=0){aiShowLimit();return}
  const mine={me:1,text},tok=++AI_TOK;
- if(!AFG_API){ /* no backend connected: old on-device demo path (not secure, not a real AI) */
+ if(false){ /* old demo, off: old on-device demo path (not secure, not a real AI) */
   aiDayCheck();if(!aiQuota().vip)S.aiUsed=Math.min(FREE_AI,S.aiUsed+1);A.msgs.push(mine);A.typing=true;A.chat=true;A.txt="";
   let nc=null;if(!A.cid){A.cid=nc="ch_"+Date.now();S.chats.unshift({id:A.cid,title:text.slice(0,40),msgs:[]})}
   A.pend={mine,text,demo:true,newChat:nc};save();renderLayer();
@@ -64,15 +64,15 @@ async function aiSend(text){text=(text||"").trim();if(!text||AI_BUSY||A.typing)r
  /* backend path: the server counts the message only if it accepts and answers it (idempotent on request_id) */
  AI_BUSY=true;A.msgs.push(mine);A.typing=true;A.chat=true;A.txt="";A.pend={mine,text};renderLayer();
  AI_CTL=window.AbortController?new AbortController():null;
- try{const j=await api("/ai/message",{method:"POST",body:{request_id:newRid(),text,topics:A.topics.slice()},signal:AI_CTL&&AI_CTL.signal});
+ try{const j=await aiServer(text);
   if(tok!==AI_TOK)return;AI_CTL=null;
-  A.typing=false;A.pend=null;const u=j.usage||{};if(u.used!=null)SUB.aiUsed=Math.max(0,+u.used);
+  A.typing=false;A.pend=null;const u=j.usage||{};if(u.used!=null)GATE.used=Math.max(0,+u.used);
   A.msgs.push({text:String(j.reply||""),src:j.src||""});
   if(!A.cid){A.cid="ch_"+Date.now();S.chats.unshift({id:A.cid,title:text.slice(0,40),msgs:[]})}
   const c=S.chats.find(c=>c.id===A.cid);if(c)c.msgs=A.msgs.slice();save();
   if(aiQuota().left<=0)aiShowLimit();else renderLayer()}
  catch(e){if(tok!==AI_TOK)return;AI_CTL=null;A.typing=false;A.pend=null;A.msgs=A.msgs.filter(m=>m!==mine);A.txt=text;
-  if(e.status===402||e.code==="ai_limit"){if(e.data&&e.data.usage&&e.data.usage.used!=null)SUB.aiUsed=+e.data.usage.used;else SUB.aiUsed=aiQuota().limit;aiShowLimit()}
+  if(e.status===402||e.code==="ai_limit"){GATE.used=GATE.limit;aiShowLimit()}
   else{renderLayer();toast("Message not sent. It was not counted.","er")}}
  AI_BUSY=false}
 function aiRename(id,t){t=(t||"").trim();const c=S.chats.find(c=>c.id===id);if(c&&t)c.title=t.slice(0,60);A.ren=null;save();renderLayer()}

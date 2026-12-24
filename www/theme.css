@@ -1,0 +1,12 @@
+/* theme.css · loaded last. Dark: black, charcoal, white. Light: soft pink. */
+html[data-theme=dark],html[data-theme=dark] .sx{
+ --gx:#fff;--gxs:rgba(255,255,255,.35);
+ --bg:#111;--fg:#f5f3f0;--card:#1c1c1c;--s2:#282828;--mut:#9d9a97;
+ --a:#fff;--a-rgb:255,255,255;--a-fg:#111;--p:#fff;--p-rgb:255,255,255;--p-fg:#111;
+ --h:#2e2e2e;--h-rgb:46,46,46;--warn:#e9b7a6;--border:#2b2b2b;--input:#3a3a3a;--dock:rgba(17,17,17,.98);
+ --heat-0:#282828;--heat-1:#555;--heat-2:#999;--heat-3:#fff;
+ --g-ai:linear-gradient(135deg,#1c1c1c,#3a3a3a);--g-test:linear-gradient(135deg,#111,#333);
+ --glow-a:0 0 0 0 transparent;--glow-p:0 0 0 0 transparent;
+}
+html[data-theme=dark] h1.disp{font-family:"Cormorant Garamond","Noto Serif",Georgia,serif;font-weight:500!important;letter-spacing:-.01em}
+html[data-theme=dark] h1.disp span{font-weight:500!important}

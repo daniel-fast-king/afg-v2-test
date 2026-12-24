@@ -44,13 +44,14 @@ html,body{margin:0;height:100%}
 
 <link rel="stylesheet" href="base.css?v=5e8">
 <link rel="stylesheet" href="layout.css?v=5e7">
-<link rel="stylesheet" href="components.css?v=6a9">
+<link rel="stylesheet" href="components.css?v=m2">
 <link rel="stylesheet" href="shell.css?v=5e8">
 <link rel="stylesheet" href="shortnotes.css?v=5e7">
-<link rel="stylesheet" href="reader.css?v=6a1">
-<link rel="stylesheet" href="gold.css?v=5fa">
+<link rel="stylesheet" href="reader.css?v=m2">
+<link rel="stylesheet" href="gold.css?v=mono">
 <link rel="stylesheet" href="lib/katex/katex.min.css">
-<link rel="stylesheet" href="examplayer.css">
+<link rel="stylesheet" href="examplayer.css?v=3">
+<link rel="stylesheet" href="theme.css?v=4">
 </head>
 <body>
 
@@ -72,10 +73,10 @@ html,body{margin:0;height:100%}
 <!-- foundation -->
 <script src="config.js?v=5e7" defer></script>
 <script src="icons.js?v=5e7" defer></script>
-<script src="content.js?v=5e7" defer></script>
+<script src="content.js?v=5e8" defer></script>
 <script src="storage.js?v=5e7" defer></script>
 <script src="confetti.js?v=1" defer></script>
-<script src="core.js?v=5e8" defer></script>
+<script src="core.js?v=mono" defer></script>
 <script src="router.js?v=5f5" defer></script>
 <script src="ui.js?v=5f2" defer></script>
 
@@ -86,21 +87,21 @@ html,body{margin:0;height:100%}
 
 <!-- study -->
 <script src="files-manifest.js?v=1" defer></script>
-<script src="study-files.js?v=3" defer></script>
-<script src="library.js?v=5fx" defer></script>
+<script src="study-files.js?v=place1" defer></script>
+<script src="library.js?v=place1" defer></script>
 <script src="exams.js?v=5e7" defer></script>
 <script src="pdfplayer.js?v=5f4" defer></script>
 <script src="bridge.js?v=5fc" defer></script>
 <script src="files.js?v=4" defer></script>
-<script src="cloud.js?v=1" defer></script>
+<script src="cloud.js?v=place1" defer></script>
 <script src="pdfpages.js?v=5f5" defer></script>
 <script src="pptxplayer.js?v=5f4" defer></script>
 <script src="picviewer.js?v=3" defer></script>
 
 <!-- practice -->
-<script src="qengine.js?v=5e7" defer></script>
+<script src="qengine.js?v=5e8" defer></script>
 <script src="qtest.js?v=5e7" defer></script>
-<script src="testyourself.js?v=5e7" defer></script>
+<script src="testyourself.js?v=5e72" defer></script>
 
 <!-- progress -->
 <script src="leaderboard.js?v=6a1" defer></script>
@@ -119,9 +120,23 @@ html,body{margin:0;height:100%}
 <!-- overlays, Ask AI, handlers -->
 <script src="sidebar.js?v=5e7" defer></script>
 <script src="popup.js?v=5e7" defer></script>
-<script src="ai.js?v=6a1" defer></script>
+<script src="ai.js?v=gate1" defer></script>
 <script src="render.js?v=5e7" defer></script>
-<script src="actions.js?v=6a1" defer></script>
+<script src="actions.js?v=6a11" defer></script>
+<script src="lib/katex/katex.min.js" defer></script>
+<script src="exams/js/geography-2014-final.js" defer></script>
+<script src="exams/js/geography-2017-final.js" defer></script>
+<script src="exams/js/geography-2012-final.js" defer></script>
+<script src="exams/js/geography-2016-final.js" defer></script>
+<script src="exams/js/geography-2018-final.js" defer></script>
+<script src="exams/js/psychology-2015-final.js" defer></script>
+<script src="exams/js/psychology-2016-final.js" defer></script>
+<script src="exams/js/psychology-2017-final.js" defer></script>
+<script src="exams/js/psychology-2018-final.js" defer></script>
+<script src="exams/js/psychology-set-a-final.js" defer></script>
+<script src="exams/js/psychology-set-b-final.js" defer></script>
+<script src="exams/topics.js" defer></script>
+<script src="examplayer.js?v=2" defer></script>
 <script src="study.js?v=5e7" defer></script>
 <!-- settings.js adds its handlers to H, so it must come after actions.js -->
 <script src="settings.js?v=5e7" defer></script>
@@ -130,19 +145,18 @@ html,body{margin:0;height:100%}
 
 <!-- packages, subscription, media -->
 <script src="packages.js?v=5e7" defer></script>
-<script src="subscription.js?v=5e7" defer></script>
-<script src="vipt.js?v=5e7" defer></script>
-<script src="media.js?v=5e9" defer></script>
+<script src="subscription.js?v=6" defer></script>
+<script src="vipt.js?v=7" defer></script>
+<script src="media.js?v=req2" defer></script>
 
 <!-- native.js: Kotlin bridge (status bar, background sync, notifications, upload queue). Does nothing in a plain browser. -->
-<script src="native.js?v=1" defer></script>
+<script src="native.js?v=2" defer></script>
+<script src="aigate.js?v=2" defer></script>
+<script src="shared.js?v=place1" defer></script>
 <script src="remote.js?v=1" defer></script>
 <script src="codebook.js?v=1" defer></script>
 <script src="tracker.js?v=1" defer></script>
 
-<script src="lib/katex/katex.min.js"></script>
-<script src="exams/js/geography-2014-mid.js"></script>
-<script src="examplayer.js"></script>
 <script src="boot.js?v=5e7" defer></script>
 <script src="gamesync.js" defer></script>
 

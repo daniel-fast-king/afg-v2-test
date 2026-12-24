@@ -4,6 +4,12 @@
    Requests, statuses and files come ONLY from the backend (api()). Nothing here fabricates media or marks anything Ready.
    The topic picker is the Ask AI picker: same data (SUBJECTS / chapters), same row markup, same select logic (pkRowsHtml, pkChapSet, pkSecSet in ai.js). */
 
+const MD_API=String(AFG_SYNC_API||"").replace(/\/+$/,""),MD_AB={};
+/* media requests go to the telegram-bot function with the login token */
+async function mdApi(path,o){
+  const c=/\/media\/requests\/([^/]+)\/(cancel|retry)/.exec(path),op=c?c[2]:o&&o.method==="POST"?"create":"list";
+  let r;try{r=await afgApi("media",{op,id:c?decodeURIComponent(c[1]):undefined,body:o&&o.body})}catch(e){throw Object.assign(new Error("network"),{code:"network"})}
+  if(!r.ok)throw Object.assign(new Error("api"),{code:r.j&&r.j.error||"error"});return r.j}
 const MD={tab:"audio",items:[],loaded:false,loading:false,err:"",modal:null,player:null,busy:false,rid:"",busyIds:{},sig:"",info:null,bodySig:""};
 const MD_QKEY="afg_md_queue";
 function mdQLoad(){try{const a=JSON.parse(localStorage.getItem(MD_QKEY)||"[]");return Array.isArray(a)?a.filter(x=>x&&x.id&&x.local):[]}catch(e){return[]}}
@@ -19,9 +25,9 @@ const mdTime=x=>{x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+":"+Stri
 
 /* ---------- data ---------- */
 async function mdLoad(){
- if(!AFG_API){MD.loaded=true;return}
+ if(!MD_API){MD.loaded=true;return}
  if(MD.loading)return;MD.loading=true;
- try{const j=await api("/media/requests"),srv=Array.isArray(j.items)?j.items:[],prev={};MD.items.forEach(i=>{prev[i.id]=i.status});
+ try{const j=await mdApi("/media/requests"),srv=Array.isArray(j.items)?j.items:[],prev={};MD.items.forEach(i=>{prev[i.id]=i.status});
   const q=MD.items.filter(i=>(i.local||i.offline)&&!srv.some(s=>s.id===i.id||s.client_request_id===i.id)),it=srv.concat(q),sig=JSON.stringify(it),ch=sig!==MD.sig||MD.err;
   srv.forEach(s=>{});
   MD.sig=sig;MD.items=it;MD.err="";MD.loaded=true;MD.loading=false;mdQSave();if(ch){mdScreen();if(MD.info)mdRender()}
@@ -29,27 +35,27 @@ async function mdLoad(){
  catch(e){MD.err=e.code||"error";MD.loading=false;MD.loaded=true;mdScreen()}}
 /* send requests that were created while the server was not reachable */
 async function mdFlush(){
- if(!AFG_API||MD.flushing)return;MD.flushing=true;
+ if(!MD_API||MD.flushing)return;MD.flushing=true;
  for(const it of MD.items.filter(i=>i.local&&i.body)){
-  try{const j=await api("/media/requests",{method:"POST",body:it.body}),r=j.request||j.item;
+  try{const j=await mdApi("/media/requests",{method:"POST",body:it.body}),r=j.request||j.item;
    if(r&&r.id){if(!r.status)r.status="pending";const k=MD.items.findIndex(x=>x.id===it.id);if(k>=0)MD.items[k]=r}}
   catch(e){break}}
  MD.flushing=false;MD.sig=JSON.stringify(MD.items);mdQSave();mdScreen();if(MD.info)mdRender()}
 function mdScreen(){if(cur().name==="library"&&cur().params.k==="pod"&&!MD.modal&&!MD.player){if(document.getElementById("mdswap"))mdPatch(false);else render()}}
 function mdEnter(){if(!SUB.ready&&!SUB.loading)subLoad();if(mdEntitled()&&!MD.loaded&&!MD.loading)mdLoad()}
-setInterval(()=>{if(AFG_API&&mdEntitled()&&!document.hidden&&cur().name==="library"&&cur().params.k==="pod"&&MD.items.some(i=>i.status==="pending"||i.status==="processing"))mdLoad()},15000);
+setInterval(()=>{if(MD_API&&mdEntitled()&&!document.hidden&&cur().name==="library"&&cur().params.k==="pod"&&MD.items.some(i=>i.status==="pending"||i.status==="processing"))mdLoad()},15000);
 
 /* ---------- Library view ---------- */
 function mdView(){
  setTimeout(mdEnter,0);
- if(AFG_API&&!SUB.ready)return `<div class="mdld">${I("refresh",16)}<span>Checking your subscription…</span></div>`;
+ if(MD_API&&!SUB.ready)return `<div class="mdld">${I("refresh",16)}<span>Checking your subscription…</span></div>`;
  return subBanner()+vipBanner()+(mdEntitled()?mdWork():mdPreview())}
 
 /* non-subscriber: attractive locked preview. Every tap goes to the packages. */
 function mdPreview(){
  const bars=[.4,.7,.5,.9,.6,.8,.35,.65,.95,.5,.75,.4].map(h=>`<i style="--h:${h}"></i>`).join("");
  return `<section class="mdp"><div class="mdph"><span class="mdbadge">${I("crown",11,2.6)}PREMIUM</span><h2 class="disp">Podcast &amp; Video</h2><p class="mut">Turn your study topics into audio and video lessons.</p></div>
-${SUB.err&&AFG_API?`<div class="sbn"><span>${I("info",16,2.4)}</span><div><b>Could not verify your subscription</b><p>Check your connection. <button class="mdlink" data-a="subcheck">Try again</button></p></div></div>`:""}
+${SUB.err&&MD_API?`<div class="sbn"><span>${I("info",16,2.4)}</span><div><b>Could not verify your subscription</b><p>Check your connection. <button class="mdlink" data-a="subcheck">Try again</button></p></div></div>`:""}
 <div class="mdpc2"><button class="mdpv au" data-a="mdsample" data-v="audio" aria-label="Play a free audio sample"><span class="mdpt1"><span class="mdpi">${I("head",18)}</span><span class="mdpl mdfree">${I("play",10,2.6)}Free sample</span></span><span class="mdviz"><span class="mdwv">${bars}</span></span><span class="mdtx"><b>Audio</b><small>Tap to hear a free sample</small></span></button>
 <button class="mdpv vi" data-a="mdsample" data-v="video" aria-label="Play a free video sample"><span class="mdpt1"><span class="mdpi">${I("play",16)}</span><span class="mdpl mdfree">${I("play",10,2.6)}Free sample</span></span><span class="mdviz"><span class="mdfr"><span>${I("play",13)}</span></span><span class="mdvl"><i></i><i></i></span></span><span class="mdtx"><b>Video</b><small>Tap to watch a free sample</small></span></button></div>
 <button class="mdlk" data-a="mdlock"><span class="mdlki">${I("lock",18)}</span><div class="f1"><b>Make your own lessons</b><p>Subscribe to turn your own study topics into audio and video.</p></div><span class="mdlka">${I("chevR",16)}</span></button></section>`}
@@ -58,8 +64,8 @@ ${SUB.err&&AFG_API?`<div class="sbn"><span>${I("info",16,2.4)}</span><div><b>Cou
 function mdItemsFor(T){return MD.items.filter(i=>i.type===T).slice().sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")))}
 function mdBodyHtml(){
  const T=MD.tab,items=mdItemsFor(T);let body;
- if(!AFG_API&&!vipActive())body=`<div class="mdem">${I("info",20)}<b>Media service not connected</b><p class="mut">AFG cannot create or load audio and video until the backend is connected.</p></div>`;
- else if(AFG_API&&(!MD.loaded||(MD.loading&&!MD.items.length)))body=`<div class="mdld">${I("refresh",16)}<span>Loading your ${T}…</span></div>`;
+ if(!MD_API&&!vipActive())body=`<div class="mdem">${I("info",20)}<b>Media service not connected</b><p class="mut">AFG cannot create or load audio and video until the backend is connected.</p></div>`;
+ else if(MD_API&&(!MD.loaded||(MD.loading&&!MD.items.length)))body=`<div class="mdld">${I("refresh",16)}<span>Loading your ${T}…</span></div>`;
  else if(MD.err&&!MD.items.length)body=`<div class="mdem">${I("info",20)}<b>Could not load your ${T}</b><p class="mut">Check your connection.</p><button class="btn btn-o mdsm" data-a="mdreload">Try again</button></div>`;
  else if(!items.length)body=`<div class="mdem">${I(T==="audio"?"head":"play",22)}<b>No ${T} yet</b><p class="mut">Tap <b>+ Add New</b> to turn topics into ${T}.</p></div>`;
  else body=`<div class="mdls">${items.map(mdCard).join("")}</div>`;
@@ -171,14 +177,13 @@ async function mdSubmit(){
  if(!m.pk.draft.length){m.err="Choose at least one topic in Source.";mdRender();return}
  if(!mdAllowed(m.type,m.fmt,m.lang,m.len)){m.err="That option is not included in your package.";mdRender();return}
  const body={client_request_id:MD.rid,type:m.type,package_id:SUB.entitled?SUB.pkgId:VIPT_PKG.id,topics:m.pk.draft.slice(),topic_labels:m.pk.draft.map(label),format:m.fmt,language:m.lang};
- if(!SUB.entitled&&vipActive())body.referral_code=VIPT_CODE;
  if(au)body.length=m.len;else body.aspect=m.fmt==="short"?"9:16":"16:9";
  const done=r=>{if(!MD.items.some(x=>x.id===r.id))MD.items.unshift(r);MD.sig=JSON.stringify(MD.items);MD.tab=m.type;MD.busy=false;MD.modal=null;MD.loaded=true;MD.err="";mdQSave();mdRender();syncBack();
   if(cur().name==="library"&&cur().params.k==="pod")mdScreen();;};
  /* no server connected yet: keep the request as Pending on this device; it is sent (and only the server can mark it Ready) once the server is reachable */
- if(!AFG_API){done({id:MD.rid,local:true,status:"pending",type:m.type,format:m.fmt,language:m.lang,length:au?m.len:"",topics:body.topics,topic_labels:body.topic_labels,created_at:new Date().toISOString(),body});return}
+ if(!MD_API){done({id:MD.rid,local:true,status:"pending",type:m.type,format:m.fmt,language:m.lang,length:au?m.len:"",topics:body.topics,topic_labels:body.topic_labels,created_at:new Date().toISOString(),body});return}
  MD.busy=true;m.err="";mdRender();
- try{const j=await api("/media/requests",{method:"POST",body}),r=j.request||j.item;if(!r||!r.id)throw Object.assign(new Error("bad"),{code:"bad_response"});
+ try{const j=await mdApi("/media/requests",{method:"POST",body}),r=j.request||j.item;if(!r||!r.id)throw Object.assign(new Error("bad"),{code:"bad_response"});
   if(!r.status)r.status="pending";done(r)}
  catch(e){MD.busy=false;
   if(e.code==="network"){done({id:MD.rid,local:true,status:"pending",type:m.type,format:m.fmt,language:m.lang,length:au?m.len:"",topics:body.topics,topic_labels:body.topic_labels,created_at:new Date().toISOString(),body});return}
@@ -186,7 +191,7 @@ async function mdSubmit(){
   if(MD.modal===m){m.err=t||"Could not create the request. Nothing was created. Try again.";mdRender()}}}
 async function mdRetry(id){
  if(MD.busyIds[id])return;MD.busyIds[id]=1;
- try{const j=await api("/media/requests/"+encodeURIComponent(id)+"/retry",{method:"POST",body:{}}),r=j.request||j.item,i=MD.items.findIndex(x=>x.id===id);if(r&&i>=0)MD.items[i]=r;else if(i>=0)MD.items[i].status="pending"}
+ try{const j=await mdApi("/media/requests/"+encodeURIComponent(id)+"/retry",{method:"POST",body:{}}),r=j.request||j.item,i=MD.items.findIndex(x=>x.id===id);if(r&&i>=0)MD.items[i]=r;else if(i>=0)MD.items[i].status="pending"}
  catch(e){toast("Could not retry. Try again.","er")}
  delete MD.busyIds[id];if(cur().name==="library")mdScreen();if(MD.info)mdRender()}
 
@@ -209,10 +214,11 @@ async function mdSave(id){
  const it=MD.items.find(x=>x.id===id);if(!it||!mdStat(it).ok||MD.dl[id]==="downloading"||MD.dl[id]==="saved")return;
  const u=it.download_url||it.media_url;if(!navigator.onLine&&!/^blob:/.test(u||"")){netNeed("download");return}
  MD.dl[id]="downloading";mdDlRefresh();
- try{const r=await fetch(u);if(!r.ok)throw new Error("http");const blob=await r.blob();
+ try{const ac=MD_AB[id]=new AbortController();
+  const r=await fetch(MD_API,{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+afgToken()},body:JSON.stringify({action:"media",op:"file",id})});if(!r.ok)throw new Error("http");const blob=await r.blob();
   await mdIdbOp("readwrite",s=>s.put({id,blob,meta:mdMeta(it),size:blob.size}));
   MD.blobs[id]=URL.createObjectURL(blob);MD.dl[id]="saved"}
- catch(e){MD.dl[id]="idle";toast("Could not download. Try again.","er")}
+ catch(e){MD.dl[id]="idle";if(e.name!=="AbortError")toast("Could not download. Try again.","er")}
  mdDlRefresh()}
 function mdDelete(id){
  if(MD.delArm!==id){MD.delArm=id;toast("Tap delete again to remove it from this phone");setTimeout(()=>{if(MD.delArm===id)MD.delArm=""},3500);return}
@@ -231,7 +237,7 @@ function mdDlRefresh(){MD.bodySig="";
 function mdDlBtn(it,full){
  const st=MD.dl[it.id]||"idle";
  if(st==="saved")return `<button class="cb ok" data-a="mdplay" data-v="${esc(it.id)}" aria-label="Play">${I("play",13)}</button>${full===false?"":`<button class="cb${MD.delArm===it.id?" arm":""}" data-a="mddel" data-v="${esc(it.id)}" aria-label="Delete">${I("trash",14)}</button>`}`;
- if(st==="downloading")return `<span class="cb"><span class="spin" style="display:grid">${I("refresh",15)}</span></span>`;
+ if(st==="downloading")return `<span class="cb mdfall"><i>${I("down",15)}</i></span><button class="cb mdpop" data-a="mdabort" data-v="${esc(it.id)}" aria-label="Cancel download">✕</button>`;
  return `<button class="cb" data-a="mddl" data-v="${esc(it.id)}" aria-label="Download">${I("down",15)}</button>`}
 
 /* ---------- players ----------
@@ -433,7 +439,7 @@ Object.assign(H,{
  mdpq:()=>{mdMenusClose();MD.pq=!MD.pq;const h=$("#mdqhost");if(h)h.innerHTML=MD.pq&&MD.player?mdQueueHtml(MD.player.id):""},
  mdqbg:(v,el,e)=>{if(e.target===el)H.mdpq()},
  mdpick:v=>{MD.pq=false;mdPlay(v)},
- mddl:v=>mdSave(v),mddel:v=>mdDelete(v),
+ mddl:v=>mdSave(v),mdabort:v=>MD_AB[v]&&MD_AB[v].abort(),mddel:v=>mdDelete(v),
  mpsub:v=>{const p=mdPk();if(!p)return;p.lv=[v];mdRender(true)},
  mpgo:v=>{const p=mdPk();if(!p)return;p.lv=[p.lv[0],+v];mdRender(true)},
  mpback:()=>{const p=mdPk();if(!p)return;p.lv=p.lv.slice(0,-1);mdRender(true)},
@@ -450,7 +456,7 @@ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
 async function mdStop(id){
  const k=MD.items.findIndex(x=>x.id===id);if(k<0)return;const it=MD.items[k];
  if(MD.busyIds[id])return;
- if(!it.local&&AFG_API){MD.busyIds[id]=1;try{await api("/media/requests/"+encodeURIComponent(id)+"/cancel",{method:"POST",body:{}})}catch(e){delete MD.busyIds[id];toast("Could not stop. Try again.","er");return}delete MD.busyIds[id]}
+ if(!it.local&&MD_API){MD.busyIds[id]=1;try{await mdApi("/media/requests/"+encodeURIComponent(id)+"/cancel",{method:"POST",body:{}})}catch(e){delete MD.busyIds[id];toast("Could not stop. Try again.","er");return}delete MD.busyIds[id]}
  const j=MD.items.findIndex(x=>x.id===id);if(j>=0)MD.items.splice(j,1);
  MD.sig=JSON.stringify(MD.items);mdQSave();if(MD.info&&MD.info.id===id){MD.info=null;syncBack()}
  mdRender();mdScreen();;}
@@ -466,7 +472,7 @@ function mdVid(port,label){return new Promise((res,rej)=>{try{
  const rec=new MediaRecorder(c.captureStream(24),{mimeType:mt}),ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};rec.onstop=()=>res(URL.createObjectURL(new Blob(ch,{type:mt.split(";")[0]})));rec.start();
  const t0=Date.now(),dr=()=>{const t=(Date.now()-t0)/1000;x.fillStyle="hsl("+(t*60%360)+",55%,24%)";x.fillRect(0,0,W,H);x.fillStyle="#fff";x.textAlign="center";x.font="bold 26px sans-serif";x.fillText(label||"AFG TEST VIDEO",W/2,H/2);x.font="16px sans-serif";x.fillText(t.toFixed(1)+"s",W/2,H/2+30);if(t<4)requestAnimationFrame(dr);else rec.stop()};dr()}catch(e){rej(e)}})}
 function mdTick(){
- if(AFG_API||!vipActive())return;
+ if(MD_API||!vipActive())return;
  MD.items.filter(i=>i.local&&(i.status==="pending"||i.status==="processing")).forEach(it=>{
   const age=Date.now()-(Date.parse(it.created_at)||0);
   if(it.status==="pending"&&age>4000){it.status="processing";mdQSave();MD.sig=JSON.stringify(MD.items);mdScreen();if(MD.info)mdRender()}
@@ -488,3 +494,5 @@ async function mdSample(type){
  catch(e){toast("The sample could not start on this phone.","er")}
  MD.sampling=0}
 Object.assign(H,{mdsample:v=>mdSample(v==="video"?"video":"audio")});
+
+document.head.insertAdjacentHTML("beforeend","<style>.mdfall{overflow:hidden}.mdfall i{display:grid;animation:mdfall .8s linear infinite}@keyframes mdfall{0%{transform:translateY(-120%);opacity:0}30%,70%{opacity:1}100%{transform:translateY(120%);opacity:0}}.mdpop,.cb.ok,[data-a=mddel]{animation:mdpop .25s ease-out}@keyframes mdpop{from{transform:scale(.4);opacity:0}}</style>");

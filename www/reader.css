@@ -3,7 +3,7 @@
    the same pill buttons and quick ease-out motion as the Short notes and the Audio player. */
 .rd{--pgb:#faf9f6;--pgf:#151515;--hl:rgba(255,205,40,.45);--ease:cubic-bezier(.22,.9,.3,1);
  position:absolute;top:0;right:0;bottom:0;left:0;z-index:60;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);overflow:hidden;font-family:var(--font);-webkit-user-select:none;user-select:none}
-.rd.dk{--pgb:#121212;--pgf:#dcdad4;--hl:rgba(255,184,0,.4)}
+.rd.dk{--pgb:#121212;--pgf:#dcdad4;--hl:var(--gxs,rgba(255,184,0,.4))}
 .rd[data-k=pages],.rd[data-k=slides]{background:var(--s2)}
 html[data-theme=dark] .rd[data-k=pages],html[data-theme=dark] .rd[data-k=slides]{background:#050505}
 .rd button{-webkit-user-select:none;user-select:none}
@@ -190,7 +190,7 @@ html[data-theme=dark] .rd-pg{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 10px 26
 .rpx-h{display:flex;justify-content:space-between;font:700 calc(var(--cq,1px)*1.5) var(--font);letter-spacing:.12em;text-transform:uppercase;color:#888;border-bottom:calc(var(--cq,1px)*.2) solid #ddd;padding-bottom:calc(var(--cq,1px)*2);margin-bottom:calc(var(--cq,1px)*5)}
 .rpx-c{font:700 calc(var(--cq,1px)*1.7) var(--font);letter-spacing:.16em;text-transform:uppercase;color:#b8941f}
 .rpx h4{font:800 calc(var(--cq,1px)*5)/1.15 var(--font);margin:calc(var(--cq,1px)*1) 0 calc(var(--cq,1px)*4)}.rpx p{margin-bottom:calc(var(--cq,1px)*2.4);text-align:justify}
-.rpx-k{margin-top:auto;background:#f5efd8;border-left:calc(var(--cq,1px)*.8) solid #d4af37;padding:calc(var(--cq,1px)*2.4) calc(var(--cq,1px)*3);font:calc(var(--cq,1px)*2.2)/1.4 var(--font);border-radius:0 calc(var(--cq,1px)*1.2) calc(var(--cq,1px)*1.2) 0}
+.rpx-k{margin-top:auto;background:#f5efd8;border-left:calc(var(--cq,1px)*.8) solid var(--gx,#d4af37);padding:calc(var(--cq,1px)*2.4) calc(var(--cq,1px)*3);font:calc(var(--cq,1px)*2.2)/1.4 var(--font);border-radius:0 calc(var(--cq,1px)*1.2) calc(var(--cq,1px)*1.2) 0}
 .rpx-k b{display:block;font-size:calc(var(--cq,1px)*1.6);letter-spacing:.14em;text-transform:uppercase;margin-bottom:calc(var(--cq,1px)*.6)}
 .rpx-f{text-align:center;font:700 calc(var(--cq,1px)*1.7) var(--font);color:#999;margin-top:calc(var(--cq,1px)*4)}
 .rsx{position:relative;height:100%;padding:calc(var(--cq,1px)*5) calc(var(--cq,1px)*6);font-family:Arial,Helvetica,sans-serif;background:#fff;color:#111;overflow:hidden}

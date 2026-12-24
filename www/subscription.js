@@ -10,7 +10,7 @@ const MD_LANGS_ALL=["Amharic","English"],MD_LENS_ALL=["Default","Short","Long"];
 const SUB={ready:false,loading:false,err:"",status:"none",entitled:false,pkgId:"",pkgName:"",amount:0,period:"",purchasedAt:"",expiresAt:"",aiLimit:0,aiUsed:0,payRef:"",tgRef:"",renewal:"",cancel:""};
 
 /* ---- backend client ---- */
-function apiToken(){try{return localStorage.getItem("afg_session_token")||""}catch(e){return""}} /* transport only: the backend verifies it */
+function apiToken(){try{return localStorage.getItem("afg_tok")||""}catch(e){return""}} /* transport only: the backend verifies it */
 async function api(path,o){
  o=o||{};if(!AFG_API)throw Object.assign(new Error("not_connected"),{code:"not_connected"});
  const h={"Content-Type":"application/json"},tk=apiToken();if(tk)h.Authorization="Bearer "+tk;

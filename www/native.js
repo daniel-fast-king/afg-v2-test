@@ -23,7 +23,7 @@ window.afgApi=async(action,body)=>{
   const h={"Content-Type":"application/json"},t=afgToken();if(t)h.Authorization="Bearer "+t;
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
   try{const r=await fetch(b,{method:"POST",headers:h,body:JSON.stringify(Object.assign({action},body||{})),signal:ctl.signal,cache:"no-store"});
-    let j={};try{j=await r.json()}catch(e){}return{status:r.status,ok:r.ok,j}}
+    let j={};try{j=await r.json()}catch(e){}if(typeof j.vip==="boolean"&&window.afgVip)window.afgVip(j.vip);return{status:r.status,ok:r.ok,j}}
   finally{clearTimeout(to)}};
 const afgTellNative=()=>{const b=afgSyncBase();if(AFGN&&b)AFGN.configure({api:b,token:afgToken()}).catch(()=>{})};
 window.afgLogin=async(phone,password)=>{
@@ -33,15 +33,15 @@ window.afgLogin=async(phone,password)=>{
     const pr=j.profile||{};
     try{Object.assign(PROFILE,{nickname:pr.nickname||PROFILE.nickname,avatar:pr.avatar||PROFILE.avatar,campus:pr.campus||PROFILE.campus,name:pr.name||""});
       localStorage.setItem(PROF_KEY,JSON.stringify({nickname:PROFILE.nickname,avatar:PROFILE.avatar,campus:PROFILE.campus,name:PROFILE.name}))}catch(e){}
-    try{S.coins=Math.max(+S.coins||0,+j.quant||0)}catch(e){}
+    try{S.coins=+j.quant||0;localStorage.setItem("afg_synced",S.coins)}catch(e){}
     _scT=Date.now();afgTellNative();return{ok:true}}
   return{ok:false,err:j.error||"server",minutes:j.minutes,status:r.status}};
 window.afgLogout=()=>{
   try{if(afgToken()&&navigator.onLine)afgApi("logout").catch(()=>{})}catch(e){} /* frees this phone for the next login */
-  try{localStorage.removeItem(TOK_KEY)}catch(e){}afgTellNative()};
+  try{localStorage.removeItem(TOK_KEY);localStorage.removeItem("afg_synced")}catch(e){}if(window.afgVip)window.afgVip(false);afgTellNative()};
 let _scT=0;
 function afgDeadSession(msg){
-  try{localStorage.removeItem(TOK_KEY)}catch(e){}afgTellNative();
+  try{localStorage.removeItem(TOK_KEY);localStorage.removeItem("afg_synced")}catch(e){}if(window.afgVip)window.afgVip(false);afgTellNative();
   S.authed=false;save();S.stack=[{name:"login",params:{err:msg||"Please log in again."}}];render(true)}
 async function afgSessionCheck(force){
   try{if(!S.authed||!afgSyncBase()||!navigator.onLine)return;

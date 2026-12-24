@@ -42,12 +42,12 @@ async function refresh(){
 try{localStorage.removeItem(CAT_KEY)}catch(e){}
 
 /* encrypt + keep */
-async function download(item,label){
- const b=base();if(!b)throw new Error("no server");
+async function download(item,label,get){
+ const b=base();if(!b&&!get)throw new Error("no server");
  const id=item.k;if(busy[id])return busy[id];
  busy[id]=(async()=>{
   const key=await getKey(),url=b+"/f/"+item.k.split("/").map(encodeURIComponent).join("/");
-  const r=await fetch(url);if(!r.ok)throw new Error("server "+r.status);
+  const r=get?await get():await fetch(url);if(!r.ok)throw new Error("server "+r.status);
   const put=async(i,buf)=>{const iv=crypto.getRandomValues(new Uint8Array(12));
    const data=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,buf);
    await rq((await store("chunks","readwrite")).put({k:id,i,iv,data}))};
@@ -70,6 +70,9 @@ async function readEntry(m){
 async function remove(k){try{const m=INDEX.find(x=>x.k===k);if(!m)return;const s=await store("chunks","readwrite");for(let i=0;i<m.chunks;i++)await rq(s.delete([k,i]));await rq((await store("meta","readwrite")).delete(k));await loadIndex()}catch(e){}}
 
 window.AFGVault={
+ blob:async k=>{await loadIndex();const m=INDEX.find(x=>x.k===k);return m?readEntry(m):null},
+ grab:async(k,get)=>{await loadIndex();if(!INDEX.some(m=>m.k===k))await download({k},"",get)},
+ keys:async()=>{await loadIndex();return INDEX.map(m=>m.k)},
  ready:loadIndex(),refresh,remove,
  /* "bundled" (inside the app) | "vault" (already downloaded) | "cloud" (can be downloaded) | "none" (not uploaded yet) | "wait" (server list not known yet) */
  state(names,kinds){

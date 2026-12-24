@@ -52,6 +52,6 @@ const STUDY_FILES={
    if(g0)e.g=g0;list.push(e)})});
 })();
 /* helpers used by library.js */
-const sfList=(name,kind)=>(STUDY_FILES[name]||[]).filter(f=>kind!=="slides"||f.k==="pptx");
-const sfGroups=(name,kind)=>{const g=[];sfList(name,kind).forEach(f=>{const x=f.g||"";if(g.indexOf(x)<0)g.push(x)});return g};
+const sfList=(name,kind)=>(STUDY_FILES[name]||[]).filter(f=>kind!=="slides"||f.k==="pptx").filter(f=>kind!=="notes"||!f.sh||f.g!=="PPTX");
+const sfGroups=(name,kind)=>{const g=[];sfList(name,kind).forEach(f=>{const x=f.g||"Materials";if(g.indexOf(x)<0)g.push(x)});return g};
 const sfPaths=(name,f)=>{const d=STUDY_DIRS[name];const pre=STUDY_BASE.replace(/\/$/,"")?(STUDY_BASE+(d?d+"/":"")):(d?d+"/":"");return[].concat(f.n).map(n=>pre+n)};

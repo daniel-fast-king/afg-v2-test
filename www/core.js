@@ -12,7 +12,7 @@ function applyTheme(){
   if(k===_thk)return;_thk=k;
   const h=document.documentElement;
   h.dataset.theme=dark?"dark":"light";h.dataset.size=S.size;h.lang=S.lang==="am"?"am":"en";
-  const m=$('meta[name="theme-color"]');if(m)m.content=dark?"#000000":"#F3F3F0";
+  const m=$('meta[name="theme-color"]');if(m)m.content=dark?"#111111":"#F3F3F0";
   if(window.afgNativeTheme)afgNativeTheme(dark); /* native.js: status bar + navigation bar icons follow the theme */
 }
 if(mq.addEventListener)mq.addEventListener("change",applyTheme);else if(mq.addListener)mq.addListener(applyTheme);
