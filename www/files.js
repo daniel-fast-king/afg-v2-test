@@ -73,11 +73,19 @@ async function openPdf(id,buf,name){
   async search(q){const lq=q.toLowerCase(),out=[];for(let i=0;i<doc.numPages;i++){const t=await d.text(i),k=t.toLowerCase().indexOf(lq);if(k>=0)out.push({index:i,snippet:t.slice(Math.max(0,k-40),k+90),label:"Page "+(i+1)})}return out}};
  D[id]=d;
  return{type:"pdf",count:doc.numPages,sizes,info:{Type:"PDF document",Pages:String(doc.numPages),File:name,Stored:"In the app folder"},outline:[]}}
+/* Word papers: answer lines "A) .. B) .. C) .." become separate choices, with space after each question */
+function tidyDoc(host){host.querySelectorAll("p,li").forEach(p=>{const t=p.textContent.trim();
+  if(/^Direction/i.test(t)){p.classList.add("qdir");return}
+  if(/^A[).]\s*\S[\s\S]*\sB[).]\s*\S/.test(t)&&!p.querySelector("img")){const parts=t.split(/\s+(?=[B-E][).]\s)/);p.className="qopts";p.innerHTML=parts.map(x=>`<span>${esc(x)}</span>`).join("")}
+  else if(/^[A-E][).]\s/.test(t))p.classList.add("qopt")})}
+/* Wingdings letters that show up as "ü", "Ø" ... become real symbols */
+const SYM={"ü":"✓","Ø":"➢","§":"▪","v":"❖","q":"❑","\uf0fc":"✓","\uf0d8":"➢","\uf0a7":"▪","\uf076":"❖","\uf071":"❑","\uf0b7":"•"};
+const symFix=(t,isSym)=>isSym?t.replace(/./g,c=>SYM[c]||c):t.replace(/^\s*([üØ\uf0fc\uf0d8\uf0a7\uf0b7])\s*/,(m,c)=>SYM[c]+" ");
 /* ---------- Word (.docx): converted to pages of A4 size ---------- */
 async function openDoc(id,buf,name){
  await loadJS("lib/mammoth.min.js");
  const r=await window.mammoth.convertToHtml({arrayBuffer:buf}),host=document.createElement("div");
- host.className="dxp";host.style.cssText="--u:1px;position:fixed;left:-9999px;top:0;width:595px;min-height:0;visibility:hidden";host.innerHTML=r.value;document.body.appendChild(host);
+ host.className="dxp";host.style.cssText="--u:1px;position:fixed;left:-9999px;top:0;width:595px;min-height:0;visibility:hidden";host.innerHTML=r.value;tidyDoc(host);document.body.appendChild(host);
  await Promise.all([...host.querySelectorAll("img")].map(i=>i.decode?i.decode().catch(()=>0):0));
  const pages=[],LIM=842-100;let cur=[],acc=0;
  [...host.children].forEach(el=>{const cs=getComputedStyle(el),h=el.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0);
@@ -133,10 +141,10 @@ async function openPpt(id,buf,name){
     const rp=kids(c,"a:rPr")[0],t=first(c,"a:t"),txt=t?t.textContent:"";if(!txt)return;
     const sz=(rp&&rp.getAttribute("sz")?+rp.getAttribute("sz")/100:base*(lvl?Math.pow(.88,lvl):1))*k;if(!fs0)fs0=sz;
     const col=clr(kids(rp,"a:solidFill")[0])||dflt;
-    runs+=`<span style="font-size:${u(sz)};color:${col};${attr(rp,"b","")==="1"?"font-weight:700;":""}${attr(rp,"i","")==="1"?"font-style:italic;":""}${attr(rp,"u","none")!=="none"?"text-decoration:underline;":""}">${esc(txt)}</span>`});
+    runs+=`<span style="font-size:${u(sz)};color:${col};${attr(rp,"b","")==="1"?"font-weight:700;":""}${attr(rp,"i","")==="1"?"font-style:italic;":""}${attr(rp,"u","none")!=="none"?"text-decoration:underline;":""}">${esc(symFix(txt,/wingdings/i.test(attr(kids(rp,"a:sym")[0]||kids(rp,"a:latin")[0],"typeface",""))))}</span>`});
    if(!runs){cnt=0;return`<div style="height:${u((fs0||base*k)*1.2)}"></div>`}
    const f=fs0||base*k;let mark="",pad=lvl*f*.9;
-   if(bu){cnt=bu==="num"?cnt+1:0;mark=`<span style="display:inline-block;width:${u(f*.9)};margin-left:${u(-f*.9)}">${bu==="num"?cnt+".":esc(bu)}</span>`;pad+=f*.9}else cnt=0;
+   if(bu){cnt=bu==="num"?cnt+1:0;mark=`<span style="display:inline-block;width:${u(f*.9)};margin-left:${u(-f*.9)}">${bu==="num"?cnt+".":esc(SYM[bu]||bu)}</span>`;pad+=f*.9}else cnt=0;
    return`<div style="text-align:${al};padding-left:${u(pad)};margin:0 0 ${u(f*.3)};line-height:1.2;overflow-wrap:anywhere">${mark}${runs}</div>`}).join("");
   return`<div style="width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:${anchor==="ctr"?"center":anchor==="b"?"flex-end":"flex-start"};padding:${u(ins("tIns",45720))} ${u(ins("rIns",91440))} ${u(ins("bIns",45720))} ${u(ins("lIns",91440))};overflow:hidden">${ps}</div>`};
  const cellText=c=>[...c.getElementsByTagName("a:p")].map(p=>[...p.getElementsByTagName("a:t")].map(t=>t.textContent).join("")).join("<br>");

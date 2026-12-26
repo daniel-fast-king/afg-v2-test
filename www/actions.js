@@ -73,14 +73,13 @@ const H={
  openbm:v=>{const b=S.bookmarks[+v];if(b&&String(b.id).indexOf("sn:")===0){const m=b.id.slice(3).match(/^(.+)-ch(\d+)$/),si=m?SN_SUBJECTS.findIndex(q=>q.slug===m[1]):-1;if(si>=0){go("shortnote",{si:si,n:+m[2],page:parseInt(b.spot.replace(/\D/g,""))||1});return}}go("viewer",{id:b.id,title:b.title,mode:"notes",kind:(LIB.find(i=>i.id===b.id)||{}).kind,pages:6,page:parseInt(b.spot.replace(/\D/g,""))||1})},
  test:()=>{const c=cur();newTest();go("test")},
  tmins:v=>{T.mins=+v;render()},
- tmode:v=>{T.mode=v;T.phase="q";T.fopen=false;T.rv=null;T.i=0;T.picked=null;T.answers=[];T.showWork=false;T.got={};T.pk={};T.flags={};T.grid=false;if(v==="timed"){T.left=T.mins*60;S.ui.timed=true;clearInterval(timers.test);timers.test=setInterval(()=>{T.left--;const el=$("#tleft");if(el)el.textContent=fmtLeft();if(T.left<=0){toast("Time is up");finishTest()}},1000)}render()},
- pick:v=>{if(T.phase!=="q"||T.picked!==null)return;T.picked=+v;const q=QS[T.i];T.pk[q.id]=T.picked;T.fopen=false;T.answers=T.answers.filter(a=>a.id!==q.id);T.answers.push({id:q.id,ok:T.picked===q.answerIndex});
-  if(T.mode==="timed"&&q.type!=="fill"){const i0=T.i;setTimeout(()=>{if(T.phase==="q"&&T.i===i0)H.next()},350)} /* a fill-in answer stays until you tap Continue, so the x can still change it */
+ tmode:v=>{T.mode=v;T.ms={};T.msel={};T.phase="q";T.fopen=false;T.rv=null;T.i=0;T.picked=null;T.answers=[];T.showWork=false;T.got={};T.pk={};T.flags={};T.grid=false;if(v==="timed"){T.left=T.secs;S.ui.timed=true;clearInterval(timers.test);timers.test=setInterval(()=>{T.left--;const el=$("#tleft");if(el)el.textContent=fmtLeft();if(T.left<=0){toast("Time is up");finishTest()}},1000)}render()},
+ pick:v=>{if(T.phase!=="q"||(T.picked!==null&&T.mode!=="timed"))return;T.picked=+v;const q=QS[T.i];T.pk[q.id]=T.picked;T.fopen=false;T.answers=T.answers.filter(a=>a.id!==q.id);T.answers.push({id:q.id,ok:T.picked===q.answerIndex});
   render()},
  fopt:()=>{if(T.picked!==null)return;T.fopen=!T.fopen;render()},
  fclr:()=>{if(T.mode!=="timed"||T.phase!=="q")return;const id=QS[T.i].id;T.picked=null;delete T.pk[id];T.answers=T.answers.filter(a=>a.id!==id);T.fopen=true;render()},
  work:()=>{T.showWork=true;T.pk[QS[T.i].id]=-1;render()},
- next:()=>{if(T.i>=QS.length-1){finishTest();return}tGo(T.i+1)},tback:()=>{if(T.i>0)tGo(T.i-1)},tjump:v=>tGo(+v),
+ next:()=>{if(T.i>=QS.length-1){finishTest();return}tGo(T.i+1)},tback:()=>{if(T.i>0)tGo(T.i-1)},tjump:v=>{const[k,r]=String(v).split(":");tGo(+k);if(r!==undefined){T.msel=T.msel||{};T.msel[QS[+k].id]=+r;render()}},
  tgrid:()=>{T.grid=!T.grid;const p=$("#qgp"),s=$("#qgs");if(p)p.classList.toggle("on",T.grid);if(s)s.classList.toggle("on",T.grid);const b=$(".qnb");if(b)b.setAttribute("aria-expanded",T.grid)},
  tflag:()=>{const id=QS[T.i].id;T.flags[id]=!T.flags[id];render()},
  endtest:()=>{if(T.answers.length===0){clearInterval(timers.test);S.ui.timed=false;back();return}finishTest()},
@@ -122,6 +121,7 @@ const H={
  vipgo:()=>viptSubmit(),
  vipoff:()=>viptOff()
 };
-document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a;if(a==="aibg"&&e.target!==el)return;const fn=H[a];if(!fn)return;if(typeof afgBlocked==="function"&&afgBlocked(a)){e.preventDefault();return}if(el.tagName!=="A")e.preventDefault();fn(el.dataset.v,el,e)});
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a;if(a==="aibg"&&e.target!==el)return;const fn=H[a];if(!fn)return;if(typeof afgBlocked==="function"&&afgBlocked(a)){e.preventDefault();return}if(el.tagName!=="A")e.preventDefault();const fail=x=>{console.error(x);toast("Error in "+a,"er",{sub:String(x&&x.message||x),ms:12000,force:true})};
+  try{const r=fn(el.dataset.v,el,e);if(r&&r.catch)r.catch(fail)}catch(x){fail(x)}});
 /* back button / esc */
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(S.ui.ai)H.aiclose();else if(S.ui.modal)H.closemodal();else if(S.ui.drawer)H.closedrawer()}});

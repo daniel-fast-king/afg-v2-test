@@ -486,10 +486,12 @@ setInterval(mdTick,2000);
 Object.assign(H,{mdstop:v=>mdStop(v)});
 
 /* ---------- free sample for people who have not subscribed yet: one audio, one video, played in the real players ---------- */
+/* your own sample files in www/samples/ are used if present */
+async function mdOwnSample(f){try{const r=await fetch(f);return r.ok?URL.createObjectURL(await r.blob()):""}catch(e){return""}}
 async function mdSample(type){
  if(MD.sampling||MD.player)return;MD.sampling=1;
  toast("Getting your free sample…","info",{key:"md-sample",icon:"play"});
- try{const au=type==="audio",u=au?mdWav():await mdVid(true,"AFG FREE SAMPLE"),it={id:"sample-"+type,type:au?"audio":"video",format:au?"brief":"short",language:"English",length:"Default",aspect:au?"":"9:16",status:"ready",media_url:u,duration_sec:au?6:4,topic_labels:["Free sample"],sample:true,test:true,created_at:new Date().toISOString()};
+ try{const au=type==="audio",own=await mdOwnSample(au?"samples/sample-audio.mp3":"samples/sample-video.mp4"),u=own||(au?mdWav():await mdVid(true,"AFG FREE SAMPLE")),it={id:"sample-"+type,type:au?"audio":"video",format:au?"brief":"short",language:"English",length:"Default",aspect:au?"":"9:16",status:"ready",media_url:u,duration_sec:own?0:au?6:4,topic_labels:["Free sample"],sample:true,test:true,created_at:new Date().toISOString()};
   MD.items=MD.items.filter(x=>!x.sample);MD.items.push(it);MD.dl[it.id]="saved";mdPlay(it.id)}
  catch(e){toast("The sample could not start on this phone.","er")}
  MD.sampling=0}

@@ -439,3 +439,10 @@ html[data-theme=dark] .rd{--bd2:rgba(255,255,255,.32)}
 .rd-sbl.drag b{opacity:1}
 /* panel: only as tall as its content, no empty space */
 .rd-sheet{bottom:auto;max-height:calc(100% - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+
+/* cleaner Word pages */
+.dxp p{margin:0 0 calc(var(--u)*8);line-height:1.5}
+.dxp p.qdir{margin:calc(var(--u)*14) 0 calc(var(--u)*12);padding:calc(var(--u)*8) calc(var(--u)*10);border-left:calc(var(--u)*3) solid #f2b63d;background:rgba(242,182,61,.14);font-weight:700}
+.dxp .qopts{display:flex;flex-wrap:wrap;gap:calc(var(--u)*6);margin:0 0 calc(var(--u)*18)}
+.dxp .qopts span{padding:calc(var(--u)*3) calc(var(--u)*10);border:1px solid rgba(128,128,128,.4);border-radius:calc(var(--u)*20)}
+.dxp .qopt{margin:0 0 calc(var(--u)*4) calc(var(--u)*16)}

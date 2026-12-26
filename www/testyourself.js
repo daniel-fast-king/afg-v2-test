@@ -34,7 +34,7 @@ else if(nq.type==="calc"){body=T.showWork?`${qxReveal(nq,{p:-1})}${timed?`<butto
 else{body=qxBody(nq,{p:T.picked},A,{blind:timed,noShow:true,open:T.fopen});
  if((answered||(T.showWork&&nq.type==="short"))&&!timed)body+=qxReveal(nq,{p:T.picked===null?-1:T.picked});
  if(!timed)body+=navRow(answered,(answered?(last?"Finish test":"Continue"):(last?"Finish test":"Skip")));
- else if(answered)body+=`<button class="btn btn-a" style="margin-top:14px" data-a="next">${last?"Finish test":"Continue"}</button>`}
+ else body+=navRow(answered,last?"Finish test":answered?"Next":"Skip")}
 const done=QS.filter(x=>T.pk[x.id]!==undefined).length,fl=!!T.flags[q.id];
 const FLG=`<svg width="15" height="15" viewBox="0 0 24 24" fill="${fl?"currentColor":"none"}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg>`,GRD=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>`;
 const P=qParts(),done2=P.reduce((t,p)=>t+p.done.filter(Boolean).length,0),n2=P.reduce((t,p)=>t+p.span,0);

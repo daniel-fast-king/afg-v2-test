@@ -74,5 +74,8 @@ qxReveal=(q,st)=>{
   const mine=has&&st.p>=0?`<div class="qv ${st.p===q.answer?"ok":"bad"}"><b>${qxL(st.p===q.answer?"right":"wrong")}</b></div>`:"";
   const again=[t("conn")||"First time in the papers added so far.",...(q.more&&q.more.en||[])].map(qxT).join("<br>• ");
   return `<section class="qx qdrop" aria-live="polite">${mine}${b("d0","📌 Answer",ans)}${b("de",math?"🧮 Solution":"📖 Explanation",[long,sol].filter(Boolean).join("<br>"))}${t("trick")?b("d1","🧠 Trick",qxT(t("trick"))):""}${t("trap")?b("d2","🚨 Trap","❌ "+qxT(t("trap"))):""}${b("d3","🔁 Comes again","• "+again)}</section>`};
+/* if an explanation fails to build, the question still works and the reason is shown */
+const _qxSafe=qxReveal;
+qxReveal=(q,st)=>{try{return _qxSafe(q,st)}catch(x){console.error(x);const a=q.options&&q.answer!==undefined?q.options[q.answer]:"";return `<section class="qx"><p><b>Answer:</b> ${esc(a)}</p><p>Explanation error: ${esc(x.message)}</p></section>`}};
 /* a question may carry its own trick / trap (needed for non-Geography subjects) */
 function exOwn(q){const o={};if(q.trick)o.trick={en:[q.trick]};if(q.trap)o.trap={en:[q.trap]};return o}
