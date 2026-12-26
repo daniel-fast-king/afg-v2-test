@@ -39,7 +39,7 @@ function snLoad(key,cb){
 
 /* ---------- screen 1 · the 7 subject cards (drawn inside the Library "Short" tab) ---------- */
 function snSubjects(){
-  return `<p class="mut snhint">Pick a subject</p><div class="sng">${SN_SUBJECTS.map((s,i)=>`<button class="snc t${i%3}" data-a="shsub" data-v="${i}" aria-label="${esc(s.name)} short notes"><span class="sngl">${s.glyph}</span><span class="snnm disp">${esc(s.name)}</span><span class="snct">${SN_CHAPTERS} chapters</span><span class="snar">${I("arrowUR",14,2.6)}</span></button>`).join("")}</div>`;
+  return `<p class="mut snhint">Pick a subject</p><div class="sng">${SN_SUBJECTS.map((s,i)=>`<button class="snc t${i%3}" data-a="shsub" data-v="${i}" aria-label="${esc(s.name)} short notes"><span class="sngl">${s.glyph}</span><span class="snnm disp">${esc(s.name)}</span><span class="snar">${I("arrowUR",14,2.6)}</span></button>`).join("")}</div>`;
 }
 
 /* ---------- screen 2 · the chapters of one subject ---------- */
@@ -53,7 +53,8 @@ V.shortch=p=>{
     if(SN_ST[k]===undefined)snLoad(k,()=>{if(cur().name==="shortch"&&cur().params===p)render()});
     const st=SN_ST[k]===undefined&&window.SHORT_NOTES[k]?2:SN_ST[k],note=window.SHORT_NOTES[k];
     const ready=st===2,sub=ready?"":st===3?"Not added yet":"Checking…";
-    rows.push(`<button class="item snrow${ready?"":" off2"}" data-a="shn" data-v="${n}"><span class="ii t-${ready?"accent":"card"}"><span class="snnum">${n}</span></span><div class="f1"><b class="trunc">Chapter ${n}</b>${sub?`<small class="trunc">${esc(sub)}</small>`:""}</div>${ready?`<span class="snchev">${I("chevR",18,2.6)}</span>`:`<span class="snsoon">${st===3?"Soon":""}</span>`}</button>`);
+    if(st===3)continue;
+    rows.push(`<button class="item snrow${ready?"":" off2"}" data-a="shn" data-v="${n}"><span class="ii t-${ready?"accent":"card"}"><span class="snnum">${n}</span></span><div class="f1"><b class="trunc">Chapter ${n}</b>${sub?`<small class="trunc">${esc(sub)}</small>`:""}</div>${ready?`<span class="snchev">${I("chevR",18,2.6)}</span>`:`<span class="snsoon"></span>`}</button>`);
   }
   return `<div class="scr">${topBar(s.name.toUpperCase())}<div class="px"><p class="eyebrow">Short notes</p><h1 class="disp" style="font-size:2rem;margin-top:6px">${esc(s.name)}</h1><div class="st" style="margin-top:6px">${rows.join("")}</div></div></div>`;
 };
@@ -99,6 +100,7 @@ img,svg,video,canvas{max-width:100%;height:auto}
 #snnavw{position:sticky;top:0;z-index:5;background:var(--bg)}
 #snnavw nav{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;position:static!important;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;overscroll-behavior-x:contain;scroll-behavior:auto;-webkit-overflow-scrolling:touch}
 #snnavw nav.dragging{cursor:grabbing}
+#snnavw nav.exnav{touch-action:pan-x pan-y}
 nav a{flex:0 0 auto!important;white-space:nowrap;-webkit-user-drag:none;user-drag:none;transition:background .15s,border-color .15s,transform .15s}
 nav a:active{transform:scale(.95)}
 nav a.snon{background:var(--l1b);border-color:var(--l1)}
@@ -109,8 +111,9 @@ nav a.snon{background:var(--l1b);border-color:var(--l1)}
 #snpr{position:fixed;left:0;top:0;height:3px;width:0;background:var(--sba);z-index:60;border-radius:0 3px 3px 0;pointer-events:none}
 section{scroll-margin-top:64px}
 table{display:table!important;width:100%!important;max-width:100%!important;overflow:visible!important}
-th,td{overflow-wrap:anywhere}
-pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
+pre,code{white-space:pre-wrap}
+*{word-break:normal!important;overflow-wrap:normal!important;word-wrap:normal!important;-webkit-hyphens:none!important;hyphens:none!important}
+.snfit{overflow-x:auto;max-width:100%}
 details>summary{list-style:none;pointer-events:none;cursor:default}
 details>summary::-webkit-details-marker{display:none}
 body{padding-bottom:70px}
@@ -128,7 +131,7 @@ try{[].forEach.call(document.styleSheets,function(sh){var rs;try{rs=sh.cssRules}
 [].forEach.call(rs,function(r){if(r.media&&r.cssRules&&/prefers-color-scheme/.test(r.media.mediaText)){var isD=/dark/.test(r.media.mediaText);r.media.mediaText=(isD===dark)?"all":"not all"}})})}catch(e){}
 [].forEach.call(document.querySelectorAll("details"),function(d){d.open=true});
 var de=document.documentElement,secs=[].slice.call(document.querySelectorAll("section")),chips=[].slice.call(document.querySelectorAll('nav a[href^="#"]')),nav=document.querySelector("nav");
-var w=null;if(nav&&nav.parentNode){w=document.createElement("div");w.id="snnavw";nav.parentNode.insertBefore(w,nav);w.appendChild(nav)}
+var w=null;if(nav&&nav.parentNode){w=document.createElement("div");w.id="snnavw";nav.parentNode.insertBefore(w,nav);w.appendChild(nav);[].slice.call(document.querySelectorAll("nav.exnav")).forEach(function(n){w.appendChild(n)})}
 var pr=document.createElement("i");pr.id="snpr";document.body.appendChild(pr);
 var box=document.createElement("div");box.id="snsb";var th=document.createElement("i");th.id="snth";var bub=document.createElement("b");bub.id="snbub";box.appendChild(th);box.appendChild(bub);document.body.appendChild(box);
 var pages=[0],curP=0,curS=0,lastTot=0,tick=0,hideT=0,drag=false,sY=0,sS=0,PAD=8;
@@ -137,7 +140,13 @@ function navH(){return w?w.offsetHeight:0}
 function maxS(){return Math.max(0,de.scrollHeight-window.innerHeight)}
 
 /* ---------- PAGES: cut the real content into screen-sized pages at block edges ---------- */
+function fitT(){[].slice.call(document.querySelectorAll("table")).forEach(function(t){var box=t.parentNode,cells=t.querySelectorAll("th,td"),size=14;
+if(!box||!box.clientWidth)return;t.style.fontSize="";[].forEach.call(cells,function(c){c.style.fontSize="";c.style.padding=""});
+function wide(){return t.offsetWidth>box.clientWidth+1}
+while(wide()&&size>10){size-=1;t.style.fontSize=size+"px";[].forEach.call(cells,function(c){c.style.fontSize=size+"px";c.style.padding="5px 3px"})}
+if(wide()&&box.className!=="snfit"){var d=document.createElement("div");d.className="snfit";box.insertBefore(d,t);d.appendChild(t)}})}
 function layout(){
+fitT();
  var vh=window.innerHeight,nh=navH(),H=Math.max(160,vh-nh-PAD),y0=scY(),atoms=[];
  (function walk(el,depth){
   for(var c=el.firstElementChild;c;c=c.nextElementSibling){

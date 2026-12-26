@@ -50,3 +50,5 @@
 .qgt{width:100%;border-radius:14px;font-size:.92rem}
 .qgt.cur{border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 30%,transparent)}
 .qgl{justify-content:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);font-size:.68rem}
+
+.xover p{white-space:pre-line}.xover button{position:sticky;bottom:0;margin-top:12px}

@@ -30,7 +30,7 @@ function viaManifest(names,kinds){
    const ext=f.split(".").pop().toLowerCase();if(!want.has(ext))return;
    const fk=nk(f.split("/").pop());let sc=0;
    if(fk===key)sc=3;else if(key.length>=6&&fk.length>=6&&(fk.indexOf(key)===0||key.indexOf(fk)===0))sc=2;else if(key.length>=8&&fk.indexOf(key)>=0)sc=1;
-   if(!sc)return;if(dir&&f.toLowerCase().indexOf(dir)===0)sc+=.5;
+   if(!sc)return;if(base.toLowerCase().endsWith("."+ext))sc+=.25; /* the exact type asked for wins over a same-named file */if(dir&&f.toLowerCase().indexOf(dir)===0)sc+=.5;
    if(!hit.has(f)||hit.get(f)<sc)hit.set(f,sc)})});
  return[...hit.entries()].sort((a,b)=>b[1]-a[1]).map(x=>[enc(x[0]),KIND_OF_EXT[x[0].split(".").pop().toLowerCase()],x[0].split("/").pop()])}
 async function find(names,kinds,dl){
