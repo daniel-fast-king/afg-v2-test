@@ -27,7 +27,7 @@ window.afgApi=async(action,body)=>{
   finally{clearTimeout(to)}};
 const afgTellNative=()=>{const b=afgSyncBase();if(AFGN&&b)AFGN.configure({api:b,token:afgToken()}).catch(()=>{})};
 window.afgLogin=async(phone,password)=>{
-  const r=await afgApi("login",{phone,password,device_id:afgDevice()}),j=r.j||{};
+  const r=await afgApi("login",Object.assign({phone,password,device_id:afgDevice()},window.afgConsent?afgConsent():{})),j=r.j||{};
   if(r.ok&&j.ok&&j.token){
     try{localStorage.setItem(TOK_KEY,j.token)}catch(e){}
     const pr=j.profile||{};

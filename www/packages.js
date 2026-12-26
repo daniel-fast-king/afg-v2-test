@@ -31,7 +31,7 @@ const PKG=[ /* P4C order: Special first, then Bronze to Elite. tier = value rank
  {id:"tegaru",tier:8,name:"Special",price:2471,ai:1350,discount:{pct:60,price:989},look:"tegaru",
   ent:{pod:PK_ALL4,vid:PK_BOTHV,lang:{full:true,label:"All available languages"},len:{full:true,label:"All available audio lengths"}},
   short:"Highest-tier access at a 60% discount.",
-  full:"Special is the highest tier: all available podcast formats, all available video formats, and the full range of available languages and audio lengths, with 1,350 AI messages. It is offered at a 60% discount on the regular price of 2,471 ETB, which is approximately 989 ETB per month.",
+  full:"Special is the highest tier: all available podcast formats, all available video formats, and the full range of available languages and audio lengths, with 1,350 AI messages. It is offered at a 60% discount on the regular price of 2,471 ETB, which is approximately 989 ETB per Token.",
   forWho:"Students who want the highest tier of access, with every format and the largest AI allowance, at a discounted price.",
   features:["Highest-tier access","All podcast and video formats","Full language and audio-length options"],
   limit:"No format restrictions"},
@@ -114,6 +114,7 @@ function pkValue(p){
 function pkFaq(p){
  const tgp=pkById("tegaru"),n=PK_FMT(p.ai);
  return [
+  ["What is a Token?","A Token is one access pass for the package you choose. It has a limited validity period, which the bot shows you before you pay."],
   ["How do I pay?","Tap Buy Package. AFG opens its Telegram bot with this package selected and the bot takes you through payment. Your package turns on only after AFG verifies the payment."],
   ["How long until my package is active?","As soon as the payment is verified. Open AFG again, or tap Check my subscription on the purchase screen."],
   ["What happens if I cancel?","Cancellation is requested through the bot. Your status shows Cancellation requested and access continues until the end of the paid period."],
@@ -123,19 +124,19 @@ function pkFaq(p){
   ["What happens when my subscription expires?","Creating new audio and video turns off and you return to the free access rules. Your learning progress, account and existing media are kept."],
   ["Will I lose my learning progress if I cancel?","No. Streak, QuantSpark, bookmarks and practice answers are stored separately from your package."],
   ["Can I request a refund?","Refunds are requested through the bot. A refund shows as Refund pending until the payment provider confirms it, and as Refunded only after that."],
-  ["How does the Special discount work?","Special has a regular price of "+PK_FMT(tgp.price)+" "+PK_CUR+" per month and a "+tgp.discount.pct+"% discount, which is approximately "+PK_FMT(tgp.discount.price)+" "+PK_CUR+" per month. It is the only package with a discount. Who is eligible is confirmed by the bot when you buy."]]}
+  ["How does the Special discount work?","Special has a regular price of "+PK_FMT(tgp.price)+" "+PK_CUR+" per Token and a "+tgp.discount.pct+"% discount, which is approximately "+PK_FMT(tgp.discount.price)+" "+PK_CUR+" per Token. It is the only package with a discount. Who is eligible is confirmed by the bot when you buy."]]}
 
 /* ---------- carousel card ---------- */
 function pkPrice(p,big){
- if(!p.discount)return `<div class="spkp"><b class="num">${PK_FMT(p.price)}</b><span>${PK_CUR} / month</span></div>`;
- return `<div class="spkp tg"><s class="spks" aria-label="Regular price ${PK_FMT(p.price)} ${PK_CUR}">${PK_FMT(p.price)}</s><b class="num">${PK_FMT(p.discount.price)}</b><span>${PK_CUR} / month</span><i class="spkoff">${p.discount.pct}% OFF</i></div>`}
+ if(!p.discount)return `<div class="spkp"><b class="num">${PK_FMT(p.price)}</b><span>${PK_CUR} / Token</span></div>`;
+ return `<div class="spkp tg"><s class="spks" aria-label="Regular price ${PK_FMT(p.price)} ${PK_CUR}">${PK_FMT(p.price)}</s><b class="num">${PK_FMT(p.discount.price)}</b><span>${PK_CUR} / Token</span><i class="spkoff">${p.discount.pct}% OFF</i></div>`}
 const pkVip=cls=>`<span class="vipl${cls?" "+cls:""}">${I("crown",12,2.6)}<b>VIP PREMIUM</b></span>`;
 function pkCard(p,i,on){
  const tg=p.look==="tegaru",e=p.ent;
  const rows=[["Podcasts","head",pkNames(pkPods(p))],["Video","play",pkNames(pkVids(p))],["Languages","info",pkOpt(e.lang)],["Audio length","clock",pkOpt(e.len)]];
  const pay=pkPay(p);
  const cc=tg?"":(i%3===0?" c-a":i%3===1?" c-ink":" c-card");
- return `<article class="spk${tg?" tg":""}${cc}${on?" on":""}" role="button" tabindex="0" data-a="plan" data-v="${p.id}" data-i="${i}" aria-label="${esc(p.name)} package, ${PK_FMT(pay)} ${PK_CUR} per month, ${PK_FMT(p.ai)} AI messages. Open full details.">
+ return `<article class="spk${tg?" tg":""}${cc}${on?" on":""}" role="button" tabindex="0" data-a="plan" data-v="${p.id}" data-i="${i}" aria-label="${esc(p.name)} package, ${PK_FMT(pay)} ${PK_CUR} per Token, ${PK_FMT(p.ai)} AI messages. Open full details.">
 <i class="cxr"></i>${tg?pkVip():""}<div class="spkh"><span class="spkn disp">${esc(p.name)}</span><span class="spkt">${i+1} / ${PKG.length}</span></div>
 ${pkPrice(p)}
 <div class="spka"><span class="spkai">${I("spark",14,2.4)}</span><b class="num">${PK_FMT(p.ai)}</b><span>AI messages</span></div>
@@ -150,7 +151,7 @@ V.plans=()=>{
  return `<div class="scr">${topBar("PACKAGES")}<div class="px st spkw"><div class="spkhd"><h1 class="disp">Choose your package</h1><p class="mut">Swipe to compare. Tap the front card to see everything it includes.</p></div></div>
 <div class="spkc" id="spkc" role="group" aria-label="Subscription packages, swipe sideways" tabindex="-1">${PKG.map((p,k)=>pkCard(p,k,k===i)).join("")}</div>
 <div class="dots" id="spkd">${PKG.map((_,k)=>`<i data-i="${k}"></i>`).join("")}</div>
-<div class="px spkw"><p class="spknote mut">${I("info",13,2.4)}<span>Prices are per month in ${PK_CUR}. Tap a package, then Buy Package to pay through the AFG Telegram bot.</span></p></div></div>`};
+<div class="px spkw"><p class="spknote mut">${I("info",13,2.4)}<span>Prices are per Token in ${PK_CUR}. One Token is one access pass; its validity period is shown in the bot before you pay. Tap a package, then Buy Package to pay through the AFG Telegram bot.</span></p></div></div>`};
 
 /* ---------- detail / sales page ---------- */
 function pkIncRow(ok,name,desc){return `<div class="spdi${ok?"":" no"}"><span class="spdc">${I(ok?"check":"dash",13,3)}</span><div class="f1"><b>${esc(name)}</b>${desc?`<p class="mut">${esc(desc)}</p>`:""}</div><small>${ok?"Included":"Not included"}</small></div>`}
@@ -161,7 +162,7 @@ V.plan=prm=>{
 <button class="spdback" data-a="plback">${I("chevL",14,2.6)}<span>All packages</span></button>
 ${tg?`<div class="vipbar">${pkVip("in")}</div>`:""}<section class="card spdh${tg?" tg":""}"><div class="spdt"><span class="spdcr">${I("crown",14,2.4)}</span><span>Package ${PKG.indexOf(p)+1} of ${PKG.length}</span>${tg?'<i class="spkoff">Special</i>':""}</div>
 <h1 class="disp spdn">${esc(p.name)}</h1><p class="spdsh">${esc(p.short)}</p>
-${pkPrice(p)}${tg?`<p class="spdsv">You save ${PK_FMT(p.price-p.discount.price)} ${PK_CUR} each month compared with the regular price.</p>`:""}
+${pkPrice(p)}${tg?`<p class="spdsv">You save ${PK_FMT(p.price-p.discount.price)} ${PK_CUR} on each Token compared with the regular price.</p>`:""}
 <div class="spka"><span class="spkai">${I("spark",14,2.4)}</span><b class="num">${PK_FMT(p.ai)}</b><span>AI messages</span></div></section>
 <button class="btn spdcta" data-a="plsub" data-v="${p.id}" style="background:var(--a);color:var(--a-fg);box-shadow:var(--glow-a)">Buy Package · ${esc(p.name)} · ${PK_FMT(pay)} ${PK_CUR}</button>
 <p class="spdnx mut">${I("info",13,2.4)}<span>Next: the AFG Telegram bot opens with this package selected. Your package turns on only after the payment is verified.</span></p>

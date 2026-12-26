@@ -145,7 +145,7 @@ Object.assign(H,{
   sxchats:(v,el)=>sxConfirm(el,"chats","Tap again to delete all chats",()=>{S.chats=[];save();toast("Ask AI chats cleared","ok");render()}),
   sxout:(v,el)=>sxConfirm(el,"out","Tap again to log out",()=>H.logout()),
   sxreset:(v,el)=>sxConfirm(el,"reset","Tap again to reset everything above",()=>{
-    S.theme="dark";S.size="md";S.goal=60;save();
+    S.theme="light";S.size="md";S.goal=60;save();
     PREFS.accent="default";PREFS.haptics=true;PREFS.askbtn=true;PREFS.start="home";prefsSave();
     perfSet("auto");prefsApply();
     render();toast("Preferences reset","ok");

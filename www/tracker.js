@@ -8,7 +8,7 @@
 const CB=window.AFG_CODEBOOK;if(!CB||typeof S==="undefined")return;
 const BATCH_LINES=300,SEAL_HIDDEN_MIN=3,MAX_AGE=15*6e4,WIN=15*6e4,MAX_BODY=17000,SNAP_MS=30000,STOP_MS=450,MAX_BUF=2500;
 const LS=localStorage,base=()=>typeof afgSyncBase==="function"?afgSyncBase():"";
-const on=()=>!!base()&&!(window.afgOff&&window.afgOff("track"));
+const on=()=>!!base()&&!!LS.getItem("afg_consent")&&!(window.afgOff&&window.afgOff("track"));
 const jget=(k,d)=>{try{return JSON.parse(LS.getItem(k)||"null")||d}catch(e){return d}},jset=(k,v)=>{try{LS.setItem(k,JSON.stringify(v))}catch(e){}};
 
 /* ---- code book lookups ---- */

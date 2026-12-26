@@ -3,7 +3,7 @@
    Secondary destinations only. Already in the bottom bar (so NOT repeated here): Past exams, Leaderboard, Home, Settings, Me.
    The list scrolls on its own when the phone is short (see shell.css): nothing is shrunk to fit. */
 const NAVG=[
- ["Learning",[["flask","Practice","test"],["notebook","Study library","library"],["brain","Weak spots","weak"]]],
+ ["Learning",[["notebook","Study library","library"],["brain","Weak spots","weak"]]],
  ["Your progress",[["flame","Streak","streak"],["link","QuantSpark & Rewards","spark"]]],
  ["Your library",[["down","Downloads","downloads"],["bookmark","Bookmarks","bookmarks"]]],
  ["Communication",[["bell","Announcements","announcements",1]]],

@@ -57,7 +57,7 @@ function aiQuota(){
 
 /* ---- Telegram purchase ---- */
 const tgBuyUrl=p=>`https://t.me/${BOT}?start=buy_${p.id}_${pkPay(p)}`; /* start payload: letters, digits, _ and - only */
-const tgBuyText=p=>`I want to buy the ${p.name} package (${PK_FMT(pkPay(p))} ${PK_CUR}/month). Package ID: ${p.id}`;
+const tgBuyText=p=>`I want to buy the ${p.name} package (${PK_FMT(pkPay(p))} ${PK_CUR} per Token). Package ID: ${p.id}`;
 
 /* ---- banner for non-active states (library + purchase screen) ---- */
 function subBanner(){
