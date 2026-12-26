@@ -7,7 +7,7 @@
 const LFILES=[["notes","Materials","notebook"],["short","Short notes","file"],["slides","PPTX","pres"]];
 const LTITLE={notes:"Study materials",slides:"PPTX",short:"Short notes",pod:"Podcast & Video"};
 const LGLY={Physics:"ψ",Math:"∫",Logic:"∴",English:"Aa",Geography:"◎",Psychology:"Ψ"};
-const libCount=(k,name)=>k==="short"?SN_CHAPTERS+" chapters":(n=>n?n+(n===1?" file":" files"):"Coming soon")(sfList(name,k).length);
+const libCount=(k,name)=>k==="short"?"":(n=>n?n+(n===1?" file":" files"):"Coming soon")(sfList(name,k).length);
 const SFC={pdf:"#e5484d",pptx:"#f08a24",docx:"#3b82f6",img:"#22a06b"},SFL={pdf:"PDF",pptx:"PPT",docx:"DOC",img:"IMG"},SFN={pdf:"PDF",pptx:"PowerPoint",docx:"Word",img:"Picture"};
 const sfIcon=k=>`<svg class="sfi" viewBox="0 0 44 54" width="40" height="49" aria-hidden="true"><path d="M6 2h22l12 12v36a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="${SFC[k]||"#888"}"/><path d="M28 2l12 12H30a2 2 0 0 1-2-2z" fill="#fff" fill-opacity=".38"/><text x="22" y="41" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="11" fill="#fff">${SFL[k]||"FILE"}</text></svg>`;
 function libSubjects(k){
